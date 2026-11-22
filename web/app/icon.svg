@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- FIL HOUMA: a map pin holding a small door, on the enamel street plate. -->
+  <rect width="64" height="64" rx="10" fill="#0b4ea2"/>
+  <rect x="4" y="4" width="56" height="56" rx="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M32 54s-15-14.2-15-25a15 15 0 0 1 30 0c0 10.8-15 25-15 25Z" fill="#fff"/>
+  <path d="M27 38v-8a5 5 0 0 1 10 0v8Z" fill="#0b4ea2"/>
+</svg>

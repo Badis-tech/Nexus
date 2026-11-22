@@ -1,69 +1,111 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
-import { requireViewer, withMessage } from "@/lib/auth";
+import { withMessage } from "@/lib/auth";
+import { getCategories } from "@/lib/categories";
+import { getI18n, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
+import { isTheme, THEME_COOKIE } from "@/lib/theme";
+import { formatPhone, loginEmail, normalizePhone } from "@/lib/phone";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
-// Supabase limits how many emails a project can send per hour.
-const EMAIL_LIMIT = "We cannot send more emails right now. Please try again in about an hour.";
-const isEmailLimit = (e: { status?: number; code?: string } | null) =>
-  e?.status === 429 || e?.code === "over_email_send_rate_limit";
+// Remembers the chosen language for a year and returns to the same page.
+export async function setLocale(formData: FormData) {
+  const locale = str(formData, "locale");
+  if (isLocale(locale)) {
+    (await cookies()).set(LOCALE_COOKIE, locale, PREF_COOKIE);
+  }
+  // A message left in the address was written in the previous language.
+  await goBack(true);
+}
+
+// Remembers light or dark for a year and returns to the same page.
+export async function setTheme(formData: FormData) {
+  const theme = str(formData, "theme");
+  if (isTheme(theme)) {
+    (await cookies()).set(THEME_COOKIE, theme, PREF_COOKIE);
+  }
+  await goBack(false);
+}
+
+const PREF_COOKIE = { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" } as const;
+
+// Returns to the page the form was sent from, or home.
+async function goBack(dropMessages: boolean) {
+  const h = await headers();
+  let back = "/";
+  try {
+    const from = new URL(h.get("referer") ?? "");
+    if (from.host === h.get("host")) {
+      if (dropMessages) {
+        from.searchParams.delete("error");
+        from.searchParams.delete("notice");
+      }
+      back = from.pathname + from.search;
+    }
+  } catch {
+    // No usable referer: go home.
+  }
+  redirect(back);
+}
 
 export async function signUp(formData: FormData) {
-  const email = str(formData, "email");
-  const password = String(formData.get("password") ?? "");
+  const { t } = await getI18n();
   const role = str(formData, "role");
   const fullName = str(formData, "full_name");
-  const city = str(formData, "city");
+  const phone = normalizePhone(str(formData, "phone"));
+  const password = String(formData.get("password") ?? "");
+  const categories = await getCategories();
+  // Employers do not pick a trade; workers and volunteers pick at least one.
+  const skills =
+    role === "employer" ? [] : formData.getAll("skills").map(String).filter((s) => categories.includes(s));
 
   if (!["worker", "employer", "volunteer"].includes(role)) {
-    redirect(withMessage("/signup", "error", "Choose what kind of account you want."));
+    redirect(withMessage("/signup", "error", t.msg.chooseRole));
   }
-  if (!fullName) redirect(withMessage("/signup", "error", "Enter your name."));
-  if (password.length < 8) {
-    redirect(withMessage("/signup", "error", "Use a password of at least 8 characters."));
-  }
+  if (!fullName) redirect(withMessage("/signup", "error", t.msg.enterName));
+  if (role !== "employer" && skills.length === 0) redirect(withMessage("/signup", "error", t.msg.chooseTrade));
+  if (!phone) redirect(withMessage("/signup", "error", t.msg.phoneInvalid));
+  if (password.length < 8) redirect(withMessage("/signup", "error", t.msg.password8));
 
-  const h = await headers();
-  const origin = h.get("origin") ?? `http://${h.get("host")}`;
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.auth.signUp({
-    email,
+    email: loginEmail(phone),
     password,
-    options: {
-      data: { role, full_name: fullName, city },
-      emailRedirectTo: `${origin}/auth/callback`,
-    },
+    // The database trigger turns this into the profile and the private phone.
+    options: { data: { role, full_name: fullName, phone: formatPhone(phone), skills } },
   });
-  if (isEmailLimit(error)) redirect(withMessage("/signup", "error", EMAIL_LIMIT));
-  if (error) redirect(withMessage("/signup", "error", error.message));
-  if (data.session) redirect("/dashboard");
-  // Supabase answers the same way for an email that already has an account
-  // (and sends nothing), so the message has to cover both cases.
-  redirect(
-    withMessage(
-      "/login",
-      "notice",
-      "Check your email for a confirmation link. If you already had an account with this email, no email is sent: log in, or use Forgot your password.",
-    ),
-  );
+  if (error?.code === "user_already_exists") redirect(withMessage("/signup", "error", t.msg.phoneTaken));
+  if (error) {
+    // Not shown to the person (it is a setup problem, not theirs), but kept in
+    // the server log. "email_address_invalid" means Confirm email is still on.
+    console.error("signUp failed:", error.code, error.message);
+    redirect(withMessage("/signup", "error", t.msg.generic));
+  }
+  // With email confirmation off, sign-up signs the person straight in. Without
+  // a session the Supabase setting is wrong, and nobody could ever confirm.
+  if (!data.session) {
+    console.error("signUp returned no session: turn off Confirm email in Supabase Auth.");
+    redirect(withMessage("/login", "error", t.msg.generic));
+  }
+  redirect("/dashboard");
 }
 
 export async function signIn(formData: FormData) {
+  const { t } = await getI18n();
+  const login = str(formData, "phone");
+  // Accounts made before phone login still sign in with their email address.
+  const phone = normalizePhone(login);
+  const email = login.includes("@") ? login : phone ? loginEmail(phone) : null;
+  if (!email) redirect(withMessage("/login", "error", t.msg.wrongLogin));
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.signInWithPassword({
-    email: str(formData, "email"),
+    email,
     password: String(formData.get("password") ?? ""),
   });
-  if (error?.code === "email_not_confirmed") {
-    redirect(
-      withMessage("/resend-confirmation", "error", "Your email is not confirmed yet. Open the link we sent you, or get a new one below."),
-    );
-  }
-  if (error) redirect(withMessage("/login", "error", "Wrong email or password."));
+  if (error) redirect(withMessage("/login", "error", t.msg.wrongLogin));
   redirect("/dashboard");
 }
 
@@ -71,61 +113,4 @@ export async function signOut() {
   const supabase = await createSupabaseServer();
   await supabase.auth.signOut();
   redirect("/");
-}
-
-// Always answers the same way, so this cannot be used to find out which
-// emails have an account.
-export async function requestPasswordReset(formData: FormData) {
-  const email = str(formData, "email");
-  const h = await headers();
-  const origin = h.get("origin") ?? `http://${h.get("host")}`;
-  const supabase = await createSupabaseServer();
-  if (email) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${origin}/auth/callback?next=/reset-password`,
-    });
-    if (isEmailLimit(error)) redirect(withMessage("/forgot-password", "error", EMAIL_LIMIT));
-  }
-  redirect(
-    withMessage("/forgot-password", "notice", "If that email has an account, a reset link is on its way. Open it in this browser."),
-  );
-}
-
-// Reached through the emailed link, which signs the user in first.
-export async function resetPassword(formData: FormData) {
-  const { supabase } = await requireViewer();
-  const password = String(formData.get("password") ?? "");
-  if (password.length < 8) {
-    redirect(withMessage("/reset-password", "error", "Use a password of at least 8 characters."));
-  }
-  if (password !== String(formData.get("confirm") ?? "")) {
-    redirect(withMessage("/reset-password", "error", "The two passwords do not match."));
-  }
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) redirect(withMessage("/reset-password", "error", error.message));
-  redirect(withMessage("/dashboard", "notice", "Password changed. You are logged in."));
-}
-
-// Sends the sign-up confirmation email again. Same answer whether or not the
-// address has an account waiting, so it reveals nothing.
-export async function resendConfirmation(formData: FormData) {
-  const email = str(formData, "email");
-  const h = await headers();
-  const origin = h.get("origin") ?? `http://${h.get("host")}`;
-  const supabase = await createSupabaseServer();
-  let limited = false;
-  if (email) {
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: `${origin}/auth/callback` },
-    });
-    limited = isEmailLimit(error);
-  }
-  if (limited) {
-    redirect(withMessage("/resend-confirmation", "error", EMAIL_LIMIT));
-  }
-  redirect(
-    withMessage("/resend-confirmation", "notice", "If that email has an account waiting for confirmation, a new link is on its way. Check spam too."),
-  );
 }

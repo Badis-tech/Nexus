@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getViewer } from "@/lib/auth";
+import { getI18n, pageTitle } from "@/lib/i18n";
 import { Flash, type PageParams } from "@/components/flash";
+import { Icon, StarIcon } from "@/components/icons";
+import { Amount, JobStatus } from "@/components/job-card";
+import { Plaque } from "@/components/plaque";
 import { UserCard } from "@/components/user-card";
-import { CARD_COLUMNS, JOB_COLUMNS, formatBudget, formatDate, type CardUser, type Job } from "@/lib/site";
+import { CARD_COLUMNS, JOB_COLUMNS, type CardUser, type Job } from "@/lib/site";
 import {
   applyToJob,
   decideApplication,
@@ -12,6 +16,8 @@ import {
   submitReview,
   withdrawApplication,
 } from "@/app/jobs/actions";
+
+export const generateMetadata = pageTitle("job");
 
 interface Applicant {
   id: string;
@@ -22,38 +28,47 @@ interface Applicant {
   applicant: (CardUser & { bio: string; skills: string[] }) | null;
 }
 
-const STATUS_LABEL: Record<Applicant["status"], string> = {
-  pending: "waiting for an answer",
-  accepted: "accepted",
-  rejected: "declined",
-  withdrawn: "withdrawn",
-  dropped: "backed out",
-};
-
-function ReviewForm({ jobId, revieweeId, name }: { jobId: string; revieweeId: string; name: string }) {
+async function ReviewForm({ jobId, revieweeId, name }: { jobId: string; revieweeId: string; name: string }) {
+  const { t } = await getI18n();
   return (
-    <form action={submitReview} className="space-y-3">
+    <form action={submitReview} className="space-y-4">
       <input type="hidden" name="job_id" value={jobId} />
       <input type="hidden" name="reviewee_id" value={revieweeId} />
       <fieldset>
-        <legend className="label">How was working with {name}?</legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className="label">{t.job.reviewQuestion(name)}</legend>
+        <div className="grid max-w-xs grid-cols-5 gap-2">
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="flex cursor-pointer items-center gap-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm has-checked:border-brand has-checked:bg-teal-50">
-              <input type="radio" name="rating" value={n} required />
-              {n} <span aria-hidden className="text-amber-500">★</span>
-              <span className="sr-only">star{n === 1 ? "" : "s"}</span>
+            <label key={n} className="choice items-center justify-center gap-1 px-0 py-2.5">
+              <input type="radio" name="rating" value={n} required className="sr-only" />
+              <span aria-hidden className="num font-semibold">{n}</span>
+              <StarIcon filled size={15} />
+              <span className="sr-only">{t.job.starsLabel(n)}</span>
             </label>
           ))}
         </div>
       </fieldset>
       <div>
-        <label className="label" htmlFor={`comment-${revieweeId}`}>Comment (optional, public)</label>
+        <label className="label" htmlFor={`comment-${revieweeId}`}>{t.job.comment}</label>
         <textarea className="input" id={`comment-${revieweeId}`} name="comment" rows={2} maxLength={1000} />
       </div>
-      <button className="btn" type="submit">Publish review</button>
-      <p className="text-xs text-slate-500">Reviews are public and cannot be edited afterwards.</p>
+      <button className="btn w-full sm:w-auto" type="submit">{t.job.publish}</button>
+      <p className="hint">{t.job.reviewNote}</p>
     </form>
+  );
+}
+
+// The number that was private until the request was accepted. Tapping it calls.
+function Phone({ label, value, missing }: { label: string; value: string | undefined; missing: string }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Icon name="phone" size={18} className="text-enamel" />
+      <span>{label}</span>
+      {value ? (
+        <a href={`tel:${value.replace(/[^\d+]/g, "")}`} dir="ltr" className="link num font-semibold">{value}</a>
+      ) : (
+        <span className="text-soft">{missing}</span>
+      )}
+    </p>
   );
 }
 
@@ -67,6 +82,7 @@ export default async function JobPage({
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase, userId, profile } = await getViewer();
+  const { t, date, category, cityPlate } = await getI18n();
 
   const { data } = await supabase.from("jobs").select(JOB_COLUMNS).eq("id", id).maybeSingle();
   const job = data as unknown as Job | null;
@@ -116,30 +132,34 @@ export default async function JobPage({
     job.status === "open" &&
     (profile.role === "worker" || (profile.role === "volunteer" && job.is_volunteer));
   const shown = isOwner ? applications.filter((a) => a.status !== "withdrawn") : [];
+  // A finished job, or one with someone accepted and then cancelled, has nothing left to do.
+  const hasOwnerActions = active || (job.status === "cancelled" && accepted.length === 0);
 
   return (
-    <article className="space-y-4">
+    <article className={canApply ? "pb-16 lg:pb-0" : undefined}>
       <Flash params={await searchParams} />
-      <div className="card">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h1 className="text-2xl font-semibold">{job.title}</h1>
-          <span className={`badge ${job.is_volunteer ? "bg-amber-100 text-amber-900" : "bg-teal-100 text-teal-900"}`}>
-            {formatBudget(job)}
-          </span>
-        </div>
-        <p className="mt-1 text-sm text-slate-600">
-          {job.category} · {job.city} · posted {formatDate(job.created_at)} ·{" "}
-          <span className="font-medium">{job.status}</span>
-        </p>
-        <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed">{job.description}</p>
+      <Plaque as="p" text={cityPlate(job.city)} sub={`${category(job.category)} · ${t.job.posted(date(job.created_at))}`} />
 
-        {isOwner && (
-          <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
+      <div className="card mt-2">
+        <div className="flex items-start justify-between gap-3">
+          <h1 dir="auto" className="text-xl leading-snug font-bold text-balance">{job.title}</h1>
+          <Amount job={job} large />
+        </div>
+        <p className="mt-2">
+          <JobStatus status={job.status} />
+        </p>
+        <p dir="auto" className="mt-4 max-w-[70ch] whitespace-pre-wrap">{job.description}</p>
+
+        {isOwner && hasOwnerActions && (
+          <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
             {active && accepted.length > 0 && (
               <form action={setJobStatus}>
                 <input type="hidden" name="job_id" value={job.id} />
                 <input type="hidden" name="status" value="done" />
-                <button className="btn" type="submit">Mark as done</button>
+                <button className="btn" type="submit">
+                  <Icon name="check" size={18} />
+                  {t.job.markDone}
+                </button>
               </form>
             )}
             {active && (
@@ -147,7 +167,7 @@ export default async function JobPage({
                 <input type="hidden" name="job_id" value={job.id} />
                 <input type="hidden" name="status" value="cancelled" />
                 <button className="btn-ghost" type="submit">
-                  {accepted.length > 0 ? "Cancel job (lowers your score)" : "Cancel job"}
+                  {accepted.length > 0 ? t.job.cancelLate : t.job.cancel}
                 </button>
               </form>
             )}
@@ -155,16 +175,16 @@ export default async function JobPage({
               <form action={setJobStatus}>
                 <input type="hidden" name="job_id" value={job.id} />
                 <input type="hidden" name="status" value="open" />
-                <button className="btn-ghost" type="submit">Reopen</button>
+                <button className="btn-ghost" type="submit">{t.job.reopen}</button>
               </form>
             )}
             {(job.status === "open" || job.status === "cancelled") && accepted.length === 0 && (
-              <details className="ml-auto">
-                <summary className="btn-danger cursor-pointer list-none">Delete</summary>
-                <form action={deleteJob} className="mt-2 text-sm">
+              <details className="ms-auto open:ms-0 open:w-full">
+                <summary className="btn-danger cursor-pointer list-none">{t.job.delete}</summary>
+                <form action={deleteJob} className="mt-3">
                   <input type="hidden" name="job_id" value={job.id} />
-                  <p className="mb-2 text-slate-600">This removes the job and its requests for good.</p>
-                  <button className="btn-danger" type="submit">Yes, delete this job</button>
+                  <p className="mb-3 text-[0.9375rem] text-soft">{t.job.deleteWarning}</p>
+                  <button className="btn-danger" type="submit">{t.job.deleteConfirm}</button>
                 </form>
               </details>
             )}
@@ -173,65 +193,76 @@ export default async function JobPage({
       </div>
 
       {!isOwner && employer && (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold text-slate-600">Posted by</h2>
+        <section className="mt-5">
+          <h2 className="mb-2 text-lg font-bold">{t.job.postedBy}</h2>
           <UserCard user={employer}>
             {mine?.status === "accepted" ? (
-              <p>
-                Phone: <span className="font-medium">{phones.get(job.employer_id) || "not added yet"}</span>
-              </p>
-            ) : null}
-            {mine?.status === "accepted" && job.status === "done" && (
-              <div className="mt-4">
-                {reviewed.has(job.employer_id) ? (
-                  <p className="text-slate-600">You reviewed this employer. Thank you.</p>
-                ) : (
-                  <ReviewForm jobId={job.id} revieweeId={job.employer_id} name={employer.full_name || "this employer"} />
+              <>
+                <Phone label={t.job.phone} value={phones.get(job.employer_id)} missing={t.job.phoneMissing} />
+                {job.status === "done" && (
+                  <div className="mt-4">
+                    {reviewed.has(job.employer_id) ? (
+                      <p className="text-soft">{t.job.reviewedEmployer}</p>
+                    ) : (
+                      <ReviewForm jobId={job.id} revieweeId={job.employer_id} name={employer.full_name || t.job.thisEmployer} />
+                    )}
+                  </div>
                 )}
-              </div>
-            )}
+              </>
+            ) : null}
           </UserCard>
         </section>
       )}
 
       {!userId && job.status === "open" && (
-        <p className="card text-sm">
-          <Link href="/login" className="text-brand underline">Log in</Link> or{" "}
-          <Link href="/signup" className="text-brand underline">sign up</Link> as a worker
-          {job.is_volunteer ? " or volunteer" : ""} to take this job.
-        </p>
+        <div className="card mt-2">
+          <p>{job.is_volunteer ? t.job.signedOutVolunteer : t.job.signedOut}</p>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:flex">
+            <Link href="/login" className="btn-ghost">{t.nav.login}</Link>
+            <Link href={`/signup?role=${job.is_volunteer ? "volunteer" : "worker"}`} className="btn">{t.nav.signup}</Link>
+          </div>
+        </div>
       )}
 
       {profile?.role === "volunteer" && !job.is_volunteer && !isOwner && (
-        <p className="card text-sm text-slate-600">
-          This is a paid job. Volunteer accounts can join volunteer jobs only.
-        </p>
+        <p className="card mt-2 text-soft">{t.job.paidOnly}</p>
       )}
 
       {canApply && (
-        <form action={applyToJob} className="card space-y-3">
+        <form action={applyToJob} id="apply" className="peer card mt-2 scroll-mt-4 space-y-4">
           <input type="hidden" name="job_id" value={job.id} />
           <div>
             <label className="label" htmlFor="message">
-              {job.is_volunteer ? "Message to the organiser (optional)" : "Message to the employer (optional)"}
+              {job.is_volunteer ? t.job.messageOrganiser : t.job.messageEmployer}
             </label>
-            <textarea className="input" id="message" name="message" rows={3} maxLength={1000} placeholder="When you are free, your experience, your price" />
+            <textarea className="input" id="message" name="message" rows={3} maxLength={1000} placeholder={t.job.messagePlaceholder} />
           </div>
-          <button className="btn" type="submit">{job.is_volunteer ? "Join this job" : "Apply"}</button>
+          <button className="btn w-full sm:w-auto" type="submit">{job.is_volunteer ? t.job.join : t.job.apply}</button>
         </form>
       )}
 
+      {/* Phones: the action stays above the tab bar until the form itself is in use. */}
+      {canApply && (
+        <div className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-20 border-t border-line bg-surface px-4 py-2 peer-focus-within:hidden lg:hidden">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
+            <Amount job={job} />
+            <a href="#apply" className="btn grow">{job.is_volunteer ? t.job.join : t.job.apply}</a>
+          </div>
+        </div>
+      )}
+
       {mine && !isOwner && (
-        <div className="card text-sm">
+        <div className="card mt-2">
           <p>
-            Your request: <span className="font-medium">{STATUS_LABEL[mine.status]}</span>
+            {t.job.yourRequest}{" "}
+            <span className={`tag ${mine.status === "accepted" ? "tag-blue" : ""}`}>{t.requestStatus[mine.status]}</span>
           </p>
           {(mine.status === "pending" || (mine.status === "accepted" && active)) && (
             <form action={withdrawApplication} className="mt-3">
               <input type="hidden" name="application_id" value={mine.id} />
               <input type="hidden" name="job_id" value={job.id} />
-              <button className="btn-ghost" type="submit">
-                {mine.status === "accepted" ? "Back out (lowers your score)" : "Withdraw request"}
+              <button className="btn-ghost w-full sm:w-auto" type="submit">
+                {mine.status === "accepted" ? t.job.backOut : t.job.withdraw}
               </button>
             </form>
           )}
@@ -239,42 +270,40 @@ export default async function JobPage({
       )}
 
       {isOwner && (
-        <section>
-          <h2 className="mb-3 text-lg font-semibold">Requests ({shown.length})</h2>
+        <section className="mt-6">
+          <h2 className="num mb-2 text-lg font-bold">{t.job.requests(shown.length)}</h2>
           {shown.length === 0 ? (
-            <p className="card text-sm text-slate-600">Nobody has applied yet.</p>
+            <p className="card text-soft">{t.job.noRequests}</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-2">
               {shown.map((a) =>
                 a.applicant ? (
                   <li key={a.id}>
                     <UserCard user={a.applicant}>
-                      <p className="mb-2">
-                        <span className="badge">{STATUS_LABEL[a.status]}</span>
-                        {a.applicant.skills?.length > 0 && (
-                          <span className="ml-2 text-slate-600">{a.applicant.skills.join(", ")}</span>
-                        )}
+                      <p className="flex flex-wrap items-center gap-1.5">
+                        <span className={`tag ${a.status === "accepted" ? "tag-blue" : ""}`}>{t.requestStatus[a.status]}</span>
+                        {a.applicant.skills?.map((k) => <span key={k} className="tag tag-quiet">{category(k)}</span>)}
                       </p>
-                      {a.message && <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3">{a.message}</p>}
+                      {a.message && <p dir="auto" className="mt-3 rounded-md bg-ground p-3 whitespace-pre-wrap">{a.message}</p>}
                       {a.status === "accepted" && (
-                        <p className="mt-2">
-                          Phone: <span className="font-medium">{phones.get(a.applicant_id) || "not added yet"}</span>
-                        </p>
+                        <div className="mt-3">
+                          <Phone label={t.job.phone} value={phones.get(a.applicant_id)} missing={t.job.phoneMissing} />
+                        </div>
                       )}
                       {a.status === "pending" && job.status === "open" && (
-                        <form action={decideApplication} className="mt-3 flex gap-2">
+                        <form action={decideApplication} className="mt-4 grid grid-cols-2 gap-2 sm:flex">
                           <input type="hidden" name="application_id" value={a.id} />
                           <input type="hidden" name="job_id" value={job.id} />
-                          <button className="btn" name="decision" value="accept" type="submit">Accept</button>
-                          <button className="btn-ghost" name="decision" value="reject" type="submit">Decline</button>
+                          <button className="btn" name="decision" value="accept" type="submit">{t.job.accept}</button>
+                          <button className="btn-ghost" name="decision" value="reject" type="submit">{t.job.decline}</button>
                         </form>
                       )}
                       {a.status === "accepted" && job.status === "done" && (
                         <div className="mt-4">
                           {reviewed.has(a.applicant_id) ? (
-                            <p className="text-slate-600">You reviewed {a.applicant.full_name || "them"}. Thank you.</p>
+                            <p className="text-soft">{t.job.reviewed(a.applicant.full_name || t.job.them)}</p>
                           ) : (
-                            <ReviewForm jobId={job.id} revieweeId={a.applicant_id} name={a.applicant.full_name || "them"} />
+                            <ReviewForm jobId={job.id} revieweeId={a.applicant_id} name={a.applicant.full_name || t.job.them} />
                           )}
                         </div>
                       )}

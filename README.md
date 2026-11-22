@@ -1,4 +1,4 @@
-# Service Platform
+# FIL HOUMA
 
 A simple marketplace for local services: plumbing, painting, gardening, cleaning, street clean-ups and similar jobs.
 
@@ -12,7 +12,7 @@ Three account types, chosen at sign-up:
 
 Phone numbers stay private until an employer accepts a request; then both sides see each other's number.
 
-Every user has a public card (`/users/<id>`) with a 0 to 100 score built from reviews, reliability, responsiveness and profile completeness. After a job is marked done, both sides can review each other. See [DESIGN.md](DESIGN.md) for the database design and the score formula.
+Every user has a public card (`/users/<id>`) with a 0 to 100 score built from reviews, reliability, responsiveness and profile completeness. After a job is marked done, both sides can review each other. See [DATABASE.md](DATABASE.md) for the database design and the score formula.
 
 ## Run it
 
@@ -24,14 +24,14 @@ npm run dev
 
 Open http://localhost:3000. `web/.env.local` already points at the Supabase project.
 
-For quick testing, turn off **Confirm email** in Supabase (Authentication > Sign In / Providers > Email). With it on, new accounts must click the emailed link first, and the built-in mailer only sends a few emails per hour.
-
-For email links (confirm, reset password) to return to the right page, add `http://localhost:3000/**` (and later your real domain) under Authentication > URL Configuration > Redirect URLs. Links must be opened in the same browser that requested them.
+**Required:** turn off **Confirm email** in Supabase (Authentication > Sign In / Providers > Email). People sign up with a phone number and a password; behind the scenes the number becomes a login name on the reserved `phone.nexus.invalid` domain (`web/lib/phone.ts`), which can never receive mail. With confirmation on, nobody could finish signing up. There is no password reset yet.
 
 ## Where things are
 
-- `web/app` pages: `/` job list, `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/jobs/new`, `/jobs/[id]`, `/users/[id]`, `/dashboard`, `/pricing`, `/checkout`, `/account`
+- `web/app` pages: `/` job list, `/signup`, `/login` (phone number + password), `/jobs/new`, `/jobs/[id]`, `/users/[id]`, `/dashboard`, `/pricing`, `/checkout`, `/account`
 - `web/lib/site.ts` product name, currency (categories are rows in the `categories` table)
+- `web/lib/i18n` all interface text in English (`en.ts`), French (`fr.ts`) and Arabic (`ar.ts`). `en.ts` defines the shape; the other two must match it or the type check fails. The language is kept in a `lang` cookie, set from the switch in the header; a first visit follows the browser's language. Arabic renders right to left. Category names and database error messages are translated by their English text, so a new category or database message needs a line in each file (it shows in English until then)
+- `web/app/globals.css` colours and shared component classes; `PRODUCT.md` says who the product is for
 - `web/lib/plans.ts` plan names, prices, monthly limits
 - Database: Supabase project `service-platform` (ref `qyfgwixhweuwuxentmze`, region eu-west-3). Tables `profiles`, `private_contacts`, `categories`, `jobs`, `applications`, `reviews`, `user_stats`, `payments`. The schema was applied as three migrations; run `supabase link --project-ref qyfgwixhweuwuxentmze` then `supabase db pull` to get it as a file in `supabase/migrations`.
 

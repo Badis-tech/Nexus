@@ -6,16 +6,6 @@ import { createServerClient } from "@supabase/ssr";
 // valid session. It does not gate routes;
 // pages and row level security do that.
 export async function proxy(request: NextRequest) {
-  // Supabase falls back to the site root when a redirect URL is not on its
-  // allow list, so an email link can land on any page with ?code=. Hand it to
-  // the callback route, which exchanges it for a session.
-  const { pathname, searchParams } = request.nextUrl;
-  if (searchParams.has("code") && pathname !== "/auth/callback") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/auth/callback";
-    return NextResponse.redirect(url);
-  }
-
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

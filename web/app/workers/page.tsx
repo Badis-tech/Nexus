@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import { requireViewer } from "@/lib/auth";
 import { getCategories } from "@/lib/categories";
+import { getI18n, pageTitle } from "@/lib/i18n";
 import { UserCard } from "@/components/user-card";
+import { Note, type PageParams } from "@/components/flash";
+import { Plaque } from "@/components/plaque";
 import { STATS_COLUMNS, type CardUser, type Stats } from "@/lib/site";
-import type { PageParams } from "@/components/flash";
 
-export const metadata = { title: "Find workers" };
+export const generateMetadata = pageTitle("workers");
 
 const PAGE_SIZE = 30;
 
@@ -15,6 +17,7 @@ type Row = Stats & { user: Omit<CardUser, "stats"> & { bio: string; skills: stri
 export default async function WorkersPage({ searchParams }: { searchParams: PageParams }) {
   const { supabase, profile } = await requireViewer();
   if (profile.role !== "employer") redirect("/");
+  const { t, category, titlePlate } = await getI18n();
 
   const params = await searchParams;
   const one = (k: string) => (typeof params[k] === "string" ? (params[k] as string).trim() : "");
@@ -37,55 +40,58 @@ export default async function WorkersPage({ searchParams }: { searchParams: Page
 
   return (
     <>
-      <h1 className="mb-1 text-2xl font-semibold">Find workers</h1>
-      <p className="mb-6 text-sm text-slate-600">
-        Sorted by score. Phone numbers appear once you accept someone on one of your jobs.
-      </p>
-      <form className="mb-6 grid gap-3 sm:grid-cols-4" method="get">
+      <Plaque text={titlePlate("workers")} />
+      <p className="mt-2 text-sm text-soft">{t.workers.intro}</p>
+
+      <form method="get" role="search" className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <div>
-          <label className="label" htmlFor="skill">Skill</label>
+          <label className="sr-only" htmlFor="skill">{t.workers.skill}</label>
           <select className="input" id="skill" name="skill" defaultValue={skill}>
-            <option value="">Any</option>
-            {categories.map((c) => <option key={c}>{c}</option>)}
+            <option value="">{t.workers.anySkill}</option>
+            {categories.map((c) => <option key={c} value={c}>{category(c)}</option>)}
           </select>
         </div>
         <div>
-          <label className="label" htmlFor="city">City</label>
-          <input className="input" id="city" name="city" defaultValue={city} />
+          <label className="sr-only" htmlFor="city">{t.workers.city}</label>
+          <input className="input" id="city" name="city" defaultValue={city} placeholder={t.workers.city} />
         </div>
-        <div>
-          <label className="label" htmlFor="who">Show</label>
+        <div className="col-span-2 lg:col-span-1">
+          <label className="sr-only" htmlFor="who">{t.workers.show}</label>
           <select className="input" id="who" name="who" defaultValue={who}>
-            <option value="all">Workers and volunteers</option>
-            <option value="worker">Workers only</option>
-            <option value="volunteer">Volunteers only</option>
+            <option value="all">{t.workers.all}</option>
+            <option value="worker">{t.workers.workersOnly}</option>
+            <option value="volunteer">{t.workers.volunteersOnly}</option>
           </select>
         </div>
-        <div className="flex items-end">
-          <button className="btn w-full" type="submit">Search</button>
-        </div>
+        <button className="btn col-span-2 lg:col-span-1" type="submit">{t.workers.search}</button>
       </form>
 
-      {error ? (
-        <p className="card text-sm text-red-700" role="alert">Workers could not be loaded. Refresh to try again.</p>
-      ) : rows.length === 0 ? (
-        <p className="card text-sm text-slate-600">Nobody matches. Try a wider search.</p>
-      ) : (
-        <ul className="space-y-3">
-          {rows.map(({ user, ...stats }) => (
-            <li key={user.id}>
-              <UserCard user={{ ...user, stats }}>
-                {user.bio && <p className="whitespace-pre-wrap">{user.bio}</p>}
-                {user.skills.length > 0 && (
-                  <p className="mt-2 flex flex-wrap gap-1">
-                    {user.skills.map((k) => <span key={k} className="badge">{k}</span>)}
-                  </p>
-                )}
-              </UserCard>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="mt-4">
+        {error ? (
+          <Note tone="error" live>{t.workers.loadError}</Note>
+        ) : rows.length === 0 ? (
+          <p className="card text-soft">{t.workers.empty}</p>
+        ) : (
+          <ul className="space-y-2">
+            {rows.map(({ user, ...stats }) => (
+              <li key={user.id}>
+                <UserCard user={{ ...user, stats }}>
+                  {user.bio || user.skills.length > 0 ? (
+                    <>
+                      {user.bio && <p dir="auto" className="whitespace-pre-wrap">{user.bio}</p>}
+                      {user.skills.length > 0 && (
+                        <p className={`flex flex-wrap gap-1.5 ${user.bio ? "mt-3" : ""}`}>
+                          {user.skills.map((k) => <span key={k} className="tag">{category(k)}</span>)}
+                        </p>
+                      )}
+                    </>
+                  ) : null}
+                </UserCard>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </>
   );
 }

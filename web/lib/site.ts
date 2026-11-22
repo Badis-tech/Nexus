@@ -1,14 +1,12 @@
-// Placeholder product name: change it here and it changes everywhere.
-export const SITE_NAME = "Service Platform";
+// Product name: change it here and it changes everywhere.
+export const SITE_NAME = "FIL HOUMA";
+// The name as written on the Arabic line of the logo plate.
+export const SITE_NAME_AR = "في الحومة";
 
 export type Role = "worker" | "employer" | "volunteer";
 export type Plan = "free" | "pro";
 
-export const ROLES: { value: Role; label: string; blurb: string }[] = [
-  { value: "employer", label: "Employer", blurb: "I need a job done and want to post it." },
-  { value: "worker", label: "Worker", blurb: "I offer a service and want paid jobs." },
-  { value: "volunteer", label: "Volunteer", blurb: "I want to help on community jobs for free." },
-];
+export const ROLES: Role[] = ["employer", "worker", "volunteer"];
 
 export interface Profile {
   id: string;
@@ -40,16 +38,12 @@ export interface CardUser {
   stats: Stats | null;
 }
 
-export function tier(jobsCompleted: number) {
-  if (jobsCompleted >= 20) return "Expert";
-  if (jobsCompleted >= 5) return "Established";
-  if (jobsCompleted >= 1) return "Getting started";
-  return "New";
-}
-
 // Everything except the full-text `search` column.
 export const JOB_COLUMNS =
   "id, employer_id, title, description, category, city, budget, is_volunteer, status, created_at";
+
+// The poster's name and score, shown on each row of the job feed.
+export const JOB_POSTER = "employer:profiles!jobs_employer_id_fkey(id, full_name, stats:user_stats(score, jobs_completed))";
 
 export interface Job {
   id: string;
@@ -62,16 +56,7 @@ export interface Job {
   is_volunteer: boolean;
   status: "open" | "assigned" | "done" | "cancelled";
   created_at: string;
-}
-
-export function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
-export function formatBudget(job: Pick<Job, "budget" | "is_volunteer">) {
-  if (job.is_volunteer) return "Volunteer";
-  if (job.budget == null) return "Budget to agree";
-  return `${Number(job.budget).toLocaleString("en-GB")} ${CURRENCY}`;
+  employer?: { id: string; full_name: string; stats: { score: number; jobs_completed: number } | null } | null;
 }
 
 export const CURRENCY = "TND";

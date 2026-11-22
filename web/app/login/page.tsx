@@ -1,32 +1,32 @@
 import Link from "next/link";
 import { signIn } from "@/app/auth/actions";
+import { getI18n, pageTitle } from "@/lib/i18n";
 import { Flash, type PageParams } from "@/components/flash";
+import { Plaque } from "@/components/plaque";
 
-export const metadata = { title: "Log in" };
+export const generateMetadata = pageTitle("login");
 
 export default async function LoginPage({ searchParams }: { searchParams: PageParams }) {
+  const { t, titlePlate } = await getI18n();
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
       <Flash params={await searchParams} />
-      <form action={signIn} className="card space-y-4">
+      <Plaque text={titlePlate("login")} size="md" />
+      <form action={signIn} className="card mt-2 space-y-5">
         <div>
-          <label className="label" htmlFor="email">Email</label>
-          <input className="input" id="email" name="email" type="email" autoComplete="email" required />
+          <label className="label" htmlFor="phone">{t.auth.phone}</label>
+          {/* type="text", not "tel": accounts made before phone login type their email here. */}
+          <input className="input num" id="phone" name="phone" type="text" inputMode="tel" dir="ltr" autoComplete="tel" placeholder="22 123 456" required />
         </div>
         <div>
-          <label className="label" htmlFor="password">Password</label>
-          <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
+          <label className="label" htmlFor="password">{t.auth.password}</label>
+          <input className="input" id="password" name="password" type="password" dir="ltr" autoComplete="current-password" required />
         </div>
-        <button className="btn w-full" type="submit">Log in</button>
+        <button className="btn w-full" type="submit">{t.auth.login}</button>
       </form>
-      <p className="mt-4 text-sm text-slate-600">
-        <Link className="text-brand underline" href="/forgot-password">Forgot your password?</Link>
-        {" · "}
-        <Link className="text-brand underline" href="/resend-confirmation">Resend confirmation email</Link>
-      </p>
-      <p className="mt-2 text-sm text-slate-600">
-        No account yet? <Link className="text-brand underline" href="/signup">Sign up</Link>
+      <p className="hint mt-4">{t.auth.forgotNoReset}</p>
+      <p className="mt-3 text-[0.9375rem] text-soft">
+        {t.auth.noAccount} <Link className="link" href="/signup">{t.auth.signup}</Link>
       </p>
     </div>
   );

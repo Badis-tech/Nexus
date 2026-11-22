@@ -1,12 +1,11 @@
-import { CURRENCY, type Plan, type Role } from "./site";
+import type { Plan, Role } from "./site";
 
 // Prices and limits are enforced in the database (change_plan_test and the
 // jobs/applications triggers). If you change a number here, change it there.
+// Plan names and feature lists are text: they live in lib/i18n.
 export interface PlanInfo {
   id: Plan;
-  name: string;
   price: number; // per month, in CURRENCY
-  features: string[];
 }
 
 export const MONTHLY_LIMIT: Record<Role, number | null> = {
@@ -17,18 +16,12 @@ export const MONTHLY_LIMIT: Record<Role, number | null> = {
 
 export const PLANS: Record<Role, PlanInfo[]> = {
   employer: [
-    { id: "free", name: "Free", price: 0, features: ["3 job posts per month", "Receive and manage applications"] },
-    { id: "pro", name: "Pro", price: 30, features: ["Unlimited job posts", "Receive and manage applications"] },
+    { id: "free", price: 0 },
+    { id: "pro", price: 30 },
   ],
   worker: [
-    { id: "free", name: "Free", price: 0, features: ["5 applications per month", "Public profile with your skills"] },
-    { id: "pro", name: "Pro", price: 10, features: ["Unlimited applications", "Public profile with your skills"] },
+    { id: "free", price: 0 },
+    { id: "pro", price: 10 },
   ],
-  volunteer: [
-    { id: "free", name: "Free", price: 0, features: ["Join any volunteer job", "No limits, always free"] },
-  ],
+  volunteer: [{ id: "free", price: 0 }],
 };
-
-export function priceLabel(p: PlanInfo) {
-  return p.price === 0 ? "Free" : `${p.price} ${CURRENCY} / month`;
-}

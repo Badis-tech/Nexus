@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { requireViewer, monthStart } from "@/lib/auth";
+import { getI18n, pageTitle } from "@/lib/i18n";
 import { createJob } from "@/app/jobs/actions";
 import { Flash, type PageParams } from "@/components/flash";
-import { CURRENCY } from "@/lib/site";
+import { Plaque } from "@/components/plaque";
 import { getCategories } from "@/lib/categories";
 import { MONTHLY_LIMIT } from "@/lib/plans";
 
-export const metadata = { title: "Post a job" };
+export const generateMetadata = pageTitle("postJob");
 
 export default async function NewJobPage({ searchParams }: { searchParams: PageParams }) {
   const { supabase, userId, profile } = await requireViewer();
+  const { t, category, titlePlate } = await getI18n();
   if (profile.role !== "employer") {
-    return <p className="card text-sm">Only employer accounts can post jobs.</p>;
+    return <p className="card">{t.newJob.employersOnly}</p>;
   }
   const categories = await getCategories();
   const limit = MONTHLY_LIMIT.employer!;
@@ -25,55 +27,53 @@ export default async function NewJobPage({ searchParams }: { searchParams: PageP
 
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="mb-2 text-2xl font-semibold">Post a job</h1>
-      {profile.plan === "free" && (
-        <p className="mb-6 text-sm text-slate-600">
-          {used} of {limit} free posts used this month.{" "}
-          <Link href="/pricing" className="text-brand underline">Get unlimited posts</Link>
-        </p>
-      )}
       <Flash params={await searchParams} />
+      <Plaque text={titlePlate("postJob")} sub={profile.plan === "free" ? <span className="num">{t.newJob.used(used, limit)}</span> : undefined} />
       {blocked ? (
-        <div className="card text-sm">
-          <p>You have used all {limit} free posts for this month.</p>
-          <Link href="/pricing" className="btn mt-3">See plans</Link>
+        <div className="card mt-2">
+          <p>{t.newJob.blocked(limit)}</p>
+          <Link href="/pricing" className="btn mt-3 w-full sm:w-auto">{t.newJob.seePlans}</Link>
         </div>
       ) : (
-        <form action={createJob} className="card space-y-4">
-          <div>
-            <label className="label" htmlFor="title">Title</label>
-            <input className="input" id="title" name="title" minLength={3} maxLength={120} required placeholder="Fix a leaking kitchen tap" />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <>
+          <form action={createJob} className="card mt-2 space-y-5">
             <div>
-              <label className="label" htmlFor="category">Category</label>
-              <select className="input" id="category" name="category" required defaultValue="">
-                <option value="" disabled>Choose one</option>
-                {categories.map((c) => <option key={c}>{c}</option>)}
-              </select>
+              <label className="label" htmlFor="title">{t.newJob.title}</label>
+              <input className="input" id="title" name="title" minLength={3} maxLength={120} required placeholder={t.newJob.titlePlaceholder} />
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="category">{t.newJob.category}</label>
+                <select className="input" id="category" name="category" required defaultValue="">
+                  <option value="" disabled>{t.newJob.chooseOne}</option>
+                  {categories.map((c) => <option key={c} value={c}>{category(c)}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="label" htmlFor="city">{t.newJob.city}</label>
+                <input className="input" id="city" name="city" maxLength={80} required defaultValue={profile.city} autoComplete="address-level2" />
+              </div>
             </div>
             <div>
-              <label className="label" htmlFor="city">City</label>
-              <input className="input" id="city" name="city" maxLength={80} required defaultValue={profile.city} />
+              <label className="label" htmlFor="description">{t.newJob.description}</label>
+              <textarea className="input" id="description" name="description" rows={5} maxLength={4000} required />
             </div>
-          </div>
-          <div>
-            <label className="label" htmlFor="description">What needs doing</label>
-            <textarea className="input" id="description" name="description" rows={5} maxLength={4000} required />
-          </div>
-          <div>
-            <label className="label" htmlFor="budget">Budget in {CURRENCY} (optional)</label>
-            <input className="input" id="budget" name="budget" type="number" min={0} step="0.01" inputMode="decimal" />
-          </div>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="is_volunteer" className="mt-1" />
-            <span>
-              This is an unpaid community job (for example a street clean-up). Volunteers can join it and
-              the budget is ignored.
-            </span>
-          </label>
-          <button className="btn" type="submit">Post job</button>
-        </form>
+            <div>
+              <label className="label" htmlFor="budget">{t.newJob.budget(t.currency)}</label>
+              <input className="input num max-w-48" id="budget" name="budget" type="number" min={0} step="0.01" inputMode="decimal" dir="ltr" />
+            </div>
+            <label className="choice text-[0.9375rem]">
+              <input type="checkbox" name="is_volunteer" className="mt-0.5" />
+              <span>{t.newJob.volunteer}</span>
+            </label>
+            <button className="btn w-full sm:w-auto" type="submit">{t.newJob.submit}</button>
+          </form>
+          {profile.plan === "free" && (
+            <p className="mt-3 text-[0.9375rem]">
+              <Link href="/pricing" className="link">{t.newJob.unlimited}</Link>
+            </p>
+          )}
+        </>
       )}
     </div>
   );
