@@ -365,7 +365,7 @@ export const en = {
     phoneTaken: "This number already has an account. Log in instead.",
     photoRequired: "Choose a photo first.",
     photoWrongType: "That file is not an image.",
-    photoTooLarge: "That photo is too large. Keep it under 5 MB.",
+    photoTooLarge: "That photo is too large. Keep it under 4 MB.",
     photoAdded: "Photo added.",
     photoRemoved: "Photo removed.",
   },

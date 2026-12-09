@@ -362,7 +362,7 @@ export const ar: Dict = {
     phoneTaken: "هذا الرقم لديه حساب بالفعل. سجّل الدخول.",
     photoRequired: "اختر صورة أولاً.",
     photoWrongType: "هذا الملف ليس صورة.",
-    photoTooLarge: "هذه الصورة كبيرة جدًا. يجب أن تكون أقل من 5 ميغابايت.",
+    photoTooLarge: "هذه الصورة كبيرة جدًا. يجب أن تكون أقل من 4 ميغابايت.",
     photoAdded: "تمت إضافة الصورة.",
     photoRemoved: "تمت إزالة الصورة.",
   },

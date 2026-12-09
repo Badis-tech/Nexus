@@ -10,14 +10,16 @@ const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
 // Keeps the stored file name predictable and rejects anything that isn't a
 // photo; the database and storage policies enforce who may upload and how
-// many, this only turns their rejection into a clear message.
+// many, this only turns their rejection into a clear message. Matches the
+// job-photos bucket's own allowed_mime_types (no gif there).
 const PHOTO_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
-  "image/gif": "gif",
 };
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+// Kept under the bucket's file_size_limit and Next's serverActions
+// bodySizeLimit (next.config.ts), both 4 MB for the same reason.
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 export async function createJob(formData: FormData) {
   const { supabase, userId } = await requireViewer();

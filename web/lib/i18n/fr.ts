@@ -369,7 +369,7 @@ export const fr: Dict = {
     phoneTaken: "Ce numéro a déjà un compte. Connectez-vous.",
     photoRequired: "Choisissez d'abord une photo.",
     photoWrongType: "Ce fichier n'est pas une image.",
-    photoTooLarge: "Cette photo est trop lourde. Restez sous 5 Mo.",
+    photoTooLarge: "Cette photo est trop lourde. Restez sous 4 Mo.",
     photoAdded: "Photo ajoutée.",
     photoRemoved: "Photo retirée.",
   },
