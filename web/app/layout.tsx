@@ -3,7 +3,7 @@ import { Alexandria } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { getI18n } from "@/lib/i18n";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getTheme } from "@/lib/theme";
 
 // One family for Latin and Arabic, so both lines of a plate share a voice.
@@ -16,6 +16,7 @@ const alexandria = Alexandria({
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
     description: t.meta.description,
   };

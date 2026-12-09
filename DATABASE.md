@@ -1,6 +1,6 @@
 # Database and backend design
 
-Supabase project `service-platform` (ref `qyfgwixhweuwuxentmze`). Three migrations: `init_service_platform`, `reviews_stats_scoring_lifecycle`, `fix_stats_on_profile_trigger`.
+Supabase project `service-platform` (ref `qyfgwixhweuwuxentmze`). Migrations for this app: `init_service_platform`, `reviews_stats_scoring_lifecycle`, `fix_stats_on_profile_trigger`, `signup_with_phone_and_trade`, `job_photos`. The same project also holds a `qrator` schema and its own migrations (`qrator_schema`, `qrator_v2_reset`) for an unrelated side project that happens to share this database; ignore them here.
 
 ## Tables
 
@@ -14,6 +14,7 @@ Supabase project `service-platform` (ref `qyfgwixhweuwuxentmze`). Three migratio
 | `reviews` | 1 to 5 stars + comment, tied to a finished job | Everyone | Only through `submit_review` |
 | `user_stats` | One row per user: counters, score parts, score | Everyone | Only the database |
 | `payments` | Payment history, with `provider` and unique `provider_ref` | Owner | Only the database |
+| `job_photos` | Up to 4 "brief" photos (posted by the employer) and 4 "done" photos (proof of completion, by either side) per job; the file itself sits in the public `job-photos` Storage bucket under `{job_id}/{kind}/{filename}` | Everyone, same as the job | Uploader inserts (storage and table both re-check `private.can_add_job_photo`); uploader deletes their own |
 | `private.audit_log` | Who did what (plan change, decisions, reviews, deletion) | Nobody through the API | Only the database |
 
 ## Principles applied

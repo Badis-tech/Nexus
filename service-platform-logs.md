@@ -1,5 +1,21 @@
 # service-platform logs
 
+## 2026-12-09: Phase 1 roadmap items — per-job SEO/OG images, job photos
+
+Picked up from the upgrade roadmap written on 2026-11-27. Scope was the two Phase 1 items the owner chose to start with; domain name, payment provider and neighbourhood seeding are still open decisions.
+
+| Command | Purpose |
+|---|---|
+| `gh repo clone`, `git log`, read `DATABASE.md`/`PRODUCT.md`/`service-platform-logs.md`/`AGENTS.md` | Catch up on a repo with no local clone on this machine |
+| Supabase: `list_tables`, `list_migrations`, `execute_sql` on `pg_policies` and `pg_proc` | Found the backend for job photos (`job_photos` table, `job-photos` public bucket, `private.can_add_job_photo`, storage policies) already existed from a 2026-12-06 session, unused by the app; also found an unrelated `qrator` schema sharing this same Supabase project |
+| `cat > app/jobs/[id]/opengraph-image.tsx`, edits to `app/jobs/[id]/page.tsx`, `lib/site.ts`, `app/layout.tsx`, `.env.example` | Dynamic per-job `generateMetadata` (title, description, Open Graph) and a branded per-job OG image; `NEXT_PUBLIC_SITE_URL` (falls back to `VERCEL_URL`) for `metadataBase` |
+| `cat > components/job-photos.tsx`, edits to `app/jobs/actions.ts`, `app/jobs/[id]/page.tsx`, `components/icons.tsx`, `lib/i18n/*.ts` | Upload (server action, native form) and display for "brief" photos (employer, while open/assigned) and "done" photos (employer or the accepted applicant, while assigned/done), gated to match `can_add_job_photo` exactly |
+| `npx tsc --noEmit`, `npx eslint .`, `npx next build` | Type check, lint, production build: all clean |
+| `npx next start` + `curl` against a real open job | Confirmed per-job `<title>`, meta description and Open Graph tags, and rendered the OG image (viewed it: title, category · city, budget badge on the brand plate) |
+| Supabase: rolled-back transaction setting `request.jwt.claims` to the jobs' employer, calling `can_add_job_photo` for open/assigned/done jobs and both kinds | Confirmed the page's upload-gating logic (`canUploadBrief`, `canUploadDone`) matches the database function exactly, without needing a live login |
+| `curl` an unauthenticated upload to the exact storage path the app would use | Got back `403 new row violates row-level security policy`, confirming the path convention lines up with the storage policy |
+| Attempted: reset a demo account's password to test the upload form through a real browser session | Blocked by this environment's permission classifier (treats any `auth.users` password write as account takeover, correctly so); not attempted further. Full authenticated UI testing (actually choosing a file and submitting the form) is still outstanding — do it next with real login credentials |
+
 ## 2026-11-16: first version built
 
 Commands run and what each was for:

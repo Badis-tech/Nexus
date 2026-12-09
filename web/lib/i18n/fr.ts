@@ -226,6 +226,16 @@ export const fr: Dict = {
       "C'est une action de quartier non payée (par exemple un nettoyage de rue). Les bénévoles peuvent la rejoindre et le budget est ignoré.",
     submit: "Publier la mission",
   },
+  jobPhotos: {
+    briefTitle: "Photos de la mission",
+    briefHint: "Aidez les prestataires à chiffrer avec précision avant de postuler.",
+    doneTitle: "Photos du travail terminé",
+    doneHint: "La preuve que le travail est fait, visible par toute personne qui consulte la mission.",
+    add: "Ajouter une photo",
+    choose: "Choisir une photo",
+    remove: "Retirer",
+    limitReached: (n) => `Jusqu'à ${n} photos.`,
+  },
   user: {
     noBio: "Pas encore de description.",
     activity: "Activité",
@@ -357,6 +367,11 @@ export const fr: Dict = {
     chooseTrade: "Choisissez au moins un métier.",
     phoneInvalid: "Entrez un numéro tunisien à 8 chiffres, comme 22 123 456.",
     phoneTaken: "Ce numéro a déjà un compte. Connectez-vous.",
+    photoRequired: "Choisissez d'abord une photo.",
+    photoWrongType: "Ce fichier n'est pas une image.",
+    photoTooLarge: "Cette photo est trop lourde. Restez sous 5 Mo.",
+    photoAdded: "Photo ajoutée.",
+    photoRemoved: "Photo retirée.",
   },
   db: {
     "accept someone before marking the job as done": "Acceptez quelqu'un avant de marquer la mission comme terminée.",

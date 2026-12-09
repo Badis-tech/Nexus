@@ -60,3 +60,25 @@ export interface Job {
 }
 
 export const CURRENCY = "TND";
+
+// No custom domain yet (see the upgrade roadmap): falls back to the Vercel
+// preview/production URL, then localhost for `next dev`.
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
+export type JobPhotoKind = "brief" | "done";
+
+export interface JobPhoto {
+  id: string;
+  kind: JobPhotoKind;
+  path: string;
+  uploader_id: string;
+}
+export const JOB_PHOTO_COLUMNS = "id, kind, path, uploader_id";
+export const JOB_PHOTOS_BUCKET = "job-photos";
+export const JOB_PHOTO_LIMIT = 4;
+
+// The bucket is public, so its files sit at a fixed, unsigned URL.
+export const jobPhotoUrl = (path: string) =>
+  `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${JOB_PHOTOS_BUCKET}/${path}`;
