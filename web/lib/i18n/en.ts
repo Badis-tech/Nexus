@@ -223,6 +223,16 @@ export const en = {
       "This is an unpaid community job (for example a street clean-up). Volunteers can join it and the budget is ignored.",
     submit: "Post job",
   },
+  jobPhotos: {
+    briefTitle: "Photos of the job",
+    briefHint: "Help workers quote accurately before they apply.",
+    doneTitle: "Photos of the finished work",
+    doneHint: "Proof the job is done, visible to anyone who looks at it.",
+    add: "Add a photo",
+    choose: "Choose a photo",
+    remove: "Remove",
+    limitReached: (n: number) => `Up to ${n} photos.`,
+  },
   user: {
     noBio: "No description yet.",
     activity: "Activity",
@@ -353,6 +363,11 @@ export const en = {
     chooseTrade: "Choose at least one trade.",
     phoneInvalid: "Enter a Tunisian number of 8 digits, like 22 123 456.",
     phoneTaken: "This number already has an account. Log in instead.",
+    photoRequired: "Choose a photo first.",
+    photoWrongType: "That file is not an image.",
+    photoTooLarge: "That photo is too large. Keep it under 4 MB.",
+    photoAdded: "Photo added.",
+    photoRemoved: "Photo removed.",
   },
   // Messages raised by the database, keyed by their English text.
   db: {

@@ -4,8 +4,22 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireViewer, withMessage } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n";
+import { JOB_PHOTOS_BUCKET, type JobPhotoKind } from "@/lib/site";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+
+// Keeps the stored file name predictable and rejects anything that isn't a
+// photo; the database and storage policies enforce who may upload and how
+// many, this only turns their rejection into a clear message. Matches the
+// job-photos bucket's own allowed_mime_types (no gif there).
+const PHOTO_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+// Kept under the bucket's file_size_limit and Next's serverActions
+// bodySizeLimit (next.config.ts), both 4 MB for the same reason.
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 export async function createJob(formData: FormData) {
   const { supabase, userId } = await requireViewer();
@@ -91,6 +105,53 @@ export async function submitReview(formData: FormData) {
   });
   if (error) redirect(withMessage(`/jobs/${jobId}`, "error", dbError(error)));
   redirect(withMessage(`/jobs/${jobId}`, "notice", t.msg.reviewPublished));
+}
+
+export async function uploadJobPhoto(formData: FormData) {
+  const { supabase, userId } = await requireViewer();
+  const { t, dbError } = await getI18n();
+  const jobId = str(formData, "job_id");
+  const kind = str(formData, "kind") as JobPhotoKind;
+  const file = formData.get("photo");
+
+  if (!(file instanceof File) || file.size === 0) {
+    redirect(withMessage(`/jobs/${jobId}`, "error", t.msg.photoRequired));
+  }
+  const extension = PHOTO_EXTENSIONS[file.type];
+  if (!extension) redirect(withMessage(`/jobs/${jobId}`, "error", t.msg.photoWrongType));
+  if (file.size > MAX_PHOTO_BYTES) redirect(withMessage(`/jobs/${jobId}`, "error", t.msg.photoTooLarge));
+
+  // Path encodes who may add it: storage checks the same rule the table row
+  // will be checked against, so an upload that is not allowed never lands.
+  const path = `${jobId}/${kind}/${crypto.randomUUID()}.${extension}`;
+  const { error: uploadError } = await supabase.storage
+    .from(JOB_PHOTOS_BUCKET)
+    .upload(path, file, { contentType: file.type });
+  if (uploadError) redirect(withMessage(`/jobs/${jobId}`, "error", dbError(null)));
+
+  const { error: rowError } = await supabase
+    .from("job_photos")
+    .insert({ job_id: jobId, uploader_id: userId, kind, path });
+  if (rowError) {
+    // The table insert is the real check (it can lose a race the storage
+    // upload won); on failure the file it would have described is orphaned.
+    await supabase.storage.from(JOB_PHOTOS_BUCKET).remove([path]);
+    redirect(withMessage(`/jobs/${jobId}`, "error", dbError(rowError)));
+  }
+  revalidatePath(`/jobs/${jobId}`);
+  redirect(withMessage(`/jobs/${jobId}`, "notice", t.msg.photoAdded));
+}
+
+export async function deleteJobPhoto(formData: FormData) {
+  const { supabase } = await requireViewer();
+  const { t, dbError } = await getI18n();
+  const jobId = str(formData, "job_id");
+  const path = str(formData, "path");
+  const { error } = await supabase.from("job_photos").delete().eq("path", path);
+  if (error) redirect(withMessage(`/jobs/${jobId}`, "error", dbError(error)));
+  await supabase.storage.from(JOB_PHOTOS_BUCKET).remove([path]);
+  revalidatePath(`/jobs/${jobId}`);
+  redirect(withMessage(`/jobs/${jobId}`, "notice", t.msg.photoRemoved));
 }
 
 export async function decideApplication(formData: FormData) {

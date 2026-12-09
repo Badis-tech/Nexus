@@ -1,13 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getViewer } from "@/lib/auth";
-import { getI18n, pageTitle } from "@/lib/i18n";
+import { getI18n } from "@/lib/i18n";
 import { Flash, type PageParams } from "@/components/flash";
 import { Icon, StarIcon } from "@/components/icons";
 import { Amount, JobStatus } from "@/components/job-card";
+import { JobPhotoSection } from "@/components/job-photos";
 import { Plaque } from "@/components/plaque";
 import { UserCard } from "@/components/user-card";
-import { CARD_COLUMNS, JOB_COLUMNS, type CardUser, type Job } from "@/lib/site";
+import { CARD_COLUMNS, JOB_COLUMNS, JOB_PHOTO_COLUMNS, type CardUser, type Job, type JobPhoto } from "@/lib/site";
 import {
   applyToJob,
   decideApplication,
@@ -17,7 +19,23 @@ import {
   withdrawApplication,
 } from "@/app/jobs/actions";
 
-export const generateMetadata = pageTitle("job");
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const { t, category } = await getI18n();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { title: t.titles.job };
+  const { supabase } = await getViewer();
+  const { data } = await supabase.from("jobs").select(JOB_COLUMNS).eq("id", id).maybeSingle();
+  const job = data as unknown as Job | null;
+  if (!job) return { title: t.titles.job };
+
+  const title = job.title;
+  const description = `${category(job.category)} · ${job.city} — ${job.description}`.slice(0, 180);
+  return {
+    title,
+    description,
+    openGraph: { title, description },
+  };
+}
 
 interface Applicant {
   id: string;
@@ -88,12 +106,14 @@ export default async function JobPage({
   const job = data as unknown as Job | null;
   if (!job) notFound();
 
-  const { data: employerRow } = await supabase
-    .from("profiles")
-    .select(CARD_COLUMNS)
-    .eq("id", job.employer_id)
-    .maybeSingle();
+  const [{ data: employerRow }, { data: photoRows }] = await Promise.all([
+    supabase.from("profiles").select(CARD_COLUMNS).eq("id", job.employer_id).maybeSingle(),
+    supabase.from("job_photos").select(JOB_PHOTO_COLUMNS).eq("job_id", id).order("created_at"),
+  ]);
   const employer = employerRow as unknown as CardUser | null;
+  const photos = (photoRows ?? []) as unknown as JobPhoto[];
+  const briefPhotos = photos.filter((p) => p.kind === "brief");
+  const donePhotos = photos.filter((p) => p.kind === "done");
 
   const isOwner = userId === job.employer_id;
 
@@ -134,6 +154,12 @@ export default async function JobPage({
   const shown = isOwner ? applications.filter((a) => a.status !== "withdrawn") : [];
   // A finished job, or one with someone accepted and then cancelled, has nothing left to do.
   const hasOwnerActions = active || (job.status === "cancelled" && accepted.length === 0);
+
+  // Mirrors `private.can_add_job_photo`: brief photos while the employer is
+  // still gathering applicants, done photos once someone is on the job.
+  const canUploadBrief = isOwner && active;
+  const canUploadDone =
+    (isOwner || mine?.status === "accepted") && (job.status === "assigned" || job.status === "done");
 
   return (
     <article className={canApply ? "pb-16 lg:pb-0" : undefined}>
@@ -191,6 +217,9 @@ export default async function JobPage({
           </div>
         )}
       </div>
+
+      <JobPhotoSection jobId={job.id} kind="brief" photos={briefPhotos} canUpload={canUploadBrief} viewerId={userId} />
+      <JobPhotoSection jobId={job.id} kind="done" photos={donePhotos} canUpload={canUploadDone} viewerId={userId} />
 
       {!isOwner && employer && (
         <section className="mt-5">
