@@ -7,7 +7,7 @@ import { withMessage } from "@/lib/auth";
 import { getCategories } from "@/lib/categories";
 import { getI18n, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
-import { formatPhone, loginEmail, normalizePhone } from "@/lib/phone";
+import { formatPhone, normalizePhone, phoneE164 } from "@/lib/phone";
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
@@ -72,7 +72,7 @@ export async function signUp(formData: FormData) {
 
   const supabase = await createSupabaseServer();
   const { data, error } = await supabase.auth.signUp({
-    email: loginEmail(phone),
+    phone: phoneE164(phone),
     password,
     // The database trigger turns this into the profile and the private phone.
     options: { data: { role, full_name: fullName, phone: formatPhone(phone), skills } },
@@ -80,14 +80,14 @@ export async function signUp(formData: FormData) {
   if (error?.code === "user_already_exists") redirect(withMessage("/signup", "error", t.msg.phoneTaken));
   if (error) {
     // Not shown to the person (it is a setup problem, not theirs), but kept in
-    // the server log. "email_address_invalid" means Confirm email is still on.
+    // the server log.
     console.error("signUp failed:", error.code, error.message);
     redirect(withMessage("/signup", "error", t.msg.generic));
   }
-  // With email confirmation off, sign-up signs the person straight in. Without
-  // a session the Supabase setting is wrong, and nobody could ever confirm.
+  // With phone confirmation off, sign-up signs the person straight in. Without
+  // a session the Phone provider isn't enabled, or confirmation is required.
   if (!data.session) {
-    console.error("signUp returned no session: turn off Confirm email in Supabase Auth.");
+    console.error("signUp returned no session: enable the Phone provider (confirmation off) in Supabase Auth.");
     redirect(withMessage("/login", "error", t.msg.generic));
   }
   redirect("/dashboard");
@@ -96,15 +96,17 @@ export async function signUp(formData: FormData) {
 export async function signIn(formData: FormData) {
   const { t } = await getI18n();
   const login = str(formData, "phone");
-  // Accounts made before phone login still sign in with their email address.
-  const phone = normalizePhone(login);
-  const email = login.includes("@") ? login : phone ? loginEmail(phone) : null;
-  if (!email) redirect(withMessage("/login", "error", t.msg.wrongLogin));
+  const password = String(formData.get("password") ?? "");
   const supabase = await createSupabaseServer();
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password: String(formData.get("password") ?? ""),
-  });
+  // Accounts made before phone login still sign in with their email address.
+  let error;
+  if (login.includes("@")) {
+    ({ error } = await supabase.auth.signInWithPassword({ email: login, password }));
+  } else {
+    const phone = normalizePhone(login);
+    if (!phone) redirect(withMessage("/login", "error", t.msg.wrongLogin));
+    ({ error } = await supabase.auth.signInWithPassword({ phone: phoneE164(phone), password }));
+  }
   if (error) redirect(withMessage("/login", "error", t.msg.wrongLogin));
   redirect("/dashboard");
 }
