@@ -224,6 +224,12 @@ export const fr: Dict = {
     budget: (currency) => `Budget en ${currency} (facultatif)`,
     volunteer:
       "C'est une action de quartier non payée (par exemple un nettoyage de rue). Les bénévoles peuvent la rejoindre et le budget est ignoré.",
+    useLocation: "Utiliser ma position actuelle",
+    locationAdded: "Position ajoutée.",
+    locationFailed: "Impossible d'obtenir votre position. La mission n'utilisera que la ville.",
+    photos: "Photos",
+    photosHint: "Jusqu'à 4 photos. Aide les prestataires à chiffrer avant de postuler.",
+    viewOnMap: "Voir sur la carte",
     submit: "Publier la mission",
   },
   jobPhotos: {

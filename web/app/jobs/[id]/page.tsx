@@ -175,6 +175,13 @@ export default async function JobPage({
           <JobStatus status={job.status} />
         </p>
         <p dir="auto" className="mt-4 max-w-[70ch] whitespace-pre-wrap">{job.description}</p>
+        {job.lat !== null && job.lng !== null && (
+          <p className="mt-2 text-[0.9375rem]">
+            <a className="link" href={`https://www.google.com/maps?q=${job.lat},${job.lng}`} target="_blank" rel="noopener noreferrer">
+              {t.newJob.viewOnMap}
+            </a>
+          </p>
+        )}
 
         {isOwner && hasOwnerActions && (
           <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">

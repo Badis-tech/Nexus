@@ -40,7 +40,7 @@ export interface CardUser {
 
 // Everything except the full-text `search` column.
 export const JOB_COLUMNS =
-  "id, employer_id, title, description, category, city, budget, is_volunteer, status, created_at";
+  "id, employer_id, title, description, category, city, budget, is_volunteer, status, created_at, lat, lng";
 
 // The poster's name and score, shown on each row of the job feed.
 export const JOB_POSTER = "employer:profiles!jobs_employer_id_fkey(id, full_name, stats:user_stats(score, jobs_completed))";
@@ -56,6 +56,8 @@ export interface Job {
   is_volunteer: boolean;
   status: "open" | "assigned" | "done" | "cancelled";
   created_at: string;
+  lat: number | null;
+  lng: number | null;
   employer?: { id: string; full_name: string; stats: { score: number; jobs_completed: number } | null } | null;
 }
 

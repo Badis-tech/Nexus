@@ -221,6 +221,12 @@ export const en = {
     budget: (currency: string) => `Budget in ${currency} (optional)`,
     volunteer:
       "This is an unpaid community job (for example a street clean-up). Volunteers can join it and the budget is ignored.",
+    useLocation: "Use my current location",
+    locationAdded: "Location added.",
+    locationFailed: "Could not get your location. The job will use the city only.",
+    photos: "Photos",
+    photosHint: "Up to 4 photos. Helps workers quote accurately before they apply.",
+    viewOnMap: "View on map",
     submit: "Post job",
   },
   jobPhotos: {
