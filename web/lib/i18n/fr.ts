@@ -24,6 +24,8 @@ export const fr: Dict = {
     job: "Mission",
     howItWorks: "Comment ça marche",
     profile: "Profil",
+    verifyPhone: "Vérifiez votre téléphone",
+    onboarding: "Finalisez votre compte",
   },
   nav: {
     main: "Principal",
@@ -341,6 +343,15 @@ export const fr: Dict = {
     tradeHint: "Choisissez-en un ou plusieurs. Vous pourrez changer cela dans votre compte.",
     min8NoReset: "Au moins 8 caractères. Gardez-le bien : il ne peut pas encore être réinitialisé.",
     forgotNoReset: "Mot de passe oublié ? Il ne peut pas encore être réinitialisé.",
+    verifyHint: (phone: string) => `Nous avons envoyé un code à 6 chiffres par SMS au ${phone}.`,
+    code: "Code de vérification",
+    verify: "Vérifier",
+    resendCode: "Renvoyer le code",
+    orDivider: "ou",
+    continueGoogle: "Continuer avec Google",
+    continueFacebook: "Continuer avec Facebook",
+    onboardingHint: "Encore une étape : dites-nous comment vous allez utiliser FIL HOUMA et laissez un numéro où l'on peut vous joindre.",
+    finishSetup: "Terminer",
   },
   notFound: { body: "Cette page n'existe pas ou a été supprimée.", home: "Retour aux missions ouvertes" },
   msg: {
@@ -378,6 +389,8 @@ export const fr: Dict = {
     photoTooLarge: "Cette photo est trop lourde. Restez sous 4 Mo.",
     photoAdded: "Photo ajoutée.",
     photoRemoved: "Photo retirée.",
+    codeWrong: "Code incorrect ou expiré. Réessayez.",
+    codeSent: "Code envoyé.",
   },
   db: {
     "accept someone before marking the job as done": "Acceptez quelqu'un avant de marquer la mission comme terminée.",

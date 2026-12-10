@@ -22,6 +22,8 @@ export const ar: Dict = {
     job: "مهمة",
     howItWorks: "كيف يعمل",
     profile: "الملف الشخصي",
+    verifyPhone: "تحقق من هاتفك",
+    onboarding: "أكمل إعداد حسابك",
   },
   nav: {
     main: "الرئيسية",
@@ -334,6 +336,15 @@ export const ar: Dict = {
     tradeHint: "اختر واحدًا أو أكثر. يمكنك تغييره لاحقًا من حسابك.",
     min8NoReset: "8 أحرف على الأقل. احتفظ بها جيدًا: لا يمكن استرجاعها حاليًا.",
     forgotNoReset: "نسيت كلمة السر؟ لا يمكن استرجاعها حاليًا.",
+    verifyHint: (phone: string) => `أرسلنا رمزًا من 6 أرقام عبر رسالة قصيرة إلى ${phone}.`,
+    code: "رمز التحقق",
+    verify: "تحقق",
+    resendCode: "إعادة إرسال الرمز",
+    orDivider: "أو",
+    continueGoogle: "الاستمرار باستخدام جوجل",
+    continueFacebook: "الاستمرار باستخدام فيسبوك",
+    onboardingHint: "خطوة أخيرة: أخبرنا كيف ستستخدم فيل حومة، واترك رقم هاتف يمكن للآخرين التواصل معك عليه.",
+    finishSetup: "إنهاء الإعداد",
   },
   notFound: { body: "هذه الصفحة غير موجودة أو تم حذفها.", home: "العودة إلى المهام المتاحة" },
   msg: {
@@ -371,6 +382,8 @@ export const ar: Dict = {
     photoTooLarge: "هذه الصورة كبيرة جدًا. يجب أن تكون أقل من 4 ميغابايت.",
     photoAdded: "تمت إضافة الصورة.",
     photoRemoved: "تمت إزالة الصورة.",
+    codeWrong: "رمز خاطئ أو منتهي الصلاحية. حاول مرة أخرى.",
+    codeSent: "تم إرسال الرمز.",
   },
   db: {
     "accept someone before marking the job as done": "اقبل شخصًا قبل تحديد المهمة كمنجزة.",

@@ -23,6 +23,8 @@ export const en = {
     job: "Job",
     howItWorks: "How it works",
     profile: "Profile",
+    verifyPhone: "Verify your phone",
+    onboarding: "Finish setting up your account",
   },
   nav: {
     main: "Main",
@@ -336,6 +338,15 @@ export const en = {
     tradeHint: "Pick one or more. You can change this later in your account.",
     min8NoReset: "At least 8 characters. Keep it safe: it cannot be reset yet.",
     forgotNoReset: "Forgot your password? It cannot be reset yet.",
+    verifyHint: (phone: string) => `We sent a 6-digit code by SMS to ${phone}.`,
+    code: "Verification code",
+    verify: "Verify",
+    resendCode: "Resend code",
+    orDivider: "or",
+    continueGoogle: "Continue with Google",
+    continueFacebook: "Continue with Facebook",
+    onboardingHint: "One more step: tell us how you'll use FIL HOUMA and leave a phone number others can reach you on.",
+    finishSetup: "Finish setup",
   },
   notFound: { body: "This page does not exist, or it was removed.", home: "Back to open jobs" },
   // Messages that server actions redirect with.
@@ -374,6 +385,8 @@ export const en = {
     photoTooLarge: "That photo is too large. Keep it under 4 MB.",
     photoAdded: "Photo added.",
     photoRemoved: "Photo removed.",
+    codeWrong: "Wrong or expired code. Try again.",
+    codeSent: "Code sent.",
   },
   // Messages raised by the database, keyed by their English text.
   db: {

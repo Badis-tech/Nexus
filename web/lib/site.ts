@@ -64,7 +64,8 @@ export interface Job {
 export const CURRENCY = "TND";
 
 // No custom domain yet (see the upgrade roadmap): falls back to the Vercel
-// preview/production URL, then localhost for `next dev`.
+// preview/production URL, then localhost for `next dev`. Used for absolute
+// redirect/callback URLs (OAuth, OG images, canonical links).
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
