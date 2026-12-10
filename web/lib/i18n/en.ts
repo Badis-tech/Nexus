@@ -23,6 +23,7 @@ export const en = {
     job: "Job",
     howItWorks: "How it works",
     profile: "Profile",
+    verifyPhone: "Verify your phone",
   },
   nav: {
     main: "Main",
@@ -320,6 +321,10 @@ export const en = {
     tradeHint: "Pick one or more. You can change this later in your account.",
     min8NoReset: "At least 8 characters. Keep it safe: it cannot be reset yet.",
     forgotNoReset: "Forgot your password? It cannot be reset yet.",
+    verifyHint: (phone: string) => `We sent a 6-digit code by SMS to ${phone}.`,
+    code: "Verification code",
+    verify: "Verify",
+    resendCode: "Resend code",
   },
   notFound: { body: "This page does not exist, or it was removed.", home: "Back to open jobs" },
   // Messages that server actions redirect with.
@@ -353,6 +358,8 @@ export const en = {
     chooseTrade: "Choose at least one trade.",
     phoneInvalid: "Enter a Tunisian number of 8 digits, like 22 123 456.",
     phoneTaken: "This number already has an account. Log in instead.",
+    codeWrong: "Wrong or expired code. Try again.",
+    codeSent: "Code sent.",
   },
   // Messages raised by the database, keyed by their English text.
   db: {

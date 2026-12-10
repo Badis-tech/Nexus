@@ -24,6 +24,7 @@ export const fr: Dict = {
     job: "Mission",
     howItWorks: "Comment ça marche",
     profile: "Profil",
+    verifyPhone: "Vérifiez votre téléphone",
   },
   nav: {
     main: "Principal",
@@ -325,6 +326,10 @@ export const fr: Dict = {
     tradeHint: "Choisissez-en un ou plusieurs. Vous pourrez changer cela dans votre compte.",
     min8NoReset: "Au moins 8 caractères. Gardez-le bien : il ne peut pas encore être réinitialisé.",
     forgotNoReset: "Mot de passe oublié ? Il ne peut pas encore être réinitialisé.",
+    verifyHint: (phone: string) => `Nous avons envoyé un code à 6 chiffres par SMS au ${phone}.`,
+    code: "Code de vérification",
+    verify: "Vérifier",
+    resendCode: "Renvoyer le code",
   },
   notFound: { body: "Cette page n'existe pas ou a été supprimée.", home: "Retour aux missions ouvertes" },
   msg: {
@@ -357,6 +362,8 @@ export const fr: Dict = {
     chooseTrade: "Choisissez au moins un métier.",
     phoneInvalid: "Entrez un numéro tunisien à 8 chiffres, comme 22 123 456.",
     phoneTaken: "Ce numéro a déjà un compte. Connectez-vous.",
+    codeWrong: "Code incorrect ou expiré. Réessayez.",
+    codeSent: "Code envoyé.",
   },
   db: {
     "accept someone before marking the job as done": "Acceptez quelqu'un avant de marquer la mission comme terminée.",

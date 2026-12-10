@@ -84,13 +84,29 @@ export async function signUp(formData: FormData) {
     console.error("signUp failed:", error.code, error.message);
     redirect(withMessage("/signup", "error", t.msg.generic));
   }
-  // With phone confirmation off, sign-up signs the person straight in. Without
-  // a session the Phone provider isn't enabled, or confirmation is required.
-  if (!data.session) {
-    console.error("signUp returned no session: enable the Phone provider (confirmation off) in Supabase Auth.");
-    redirect(withMessage("/login", "error", t.msg.generic));
-  }
+  // No session back means phone confirmation is on: an SMS code was just
+  // sent, and the account only gets a session once it is verified.
+  if (!data.session) redirect(`/verify-phone?phone=${encodeURIComponent(phoneE164(phone))}`);
   redirect("/dashboard");
+}
+
+export async function verifyPhone(formData: FormData) {
+  const { t } = await getI18n();
+  const phone = str(formData, "phone");
+  const code = str(formData, "code");
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.auth.verifyOtp({ phone, token: code, type: "sms" });
+  if (error) redirect(withMessage(`/verify-phone?phone=${encodeURIComponent(phone)}`, "error", t.msg.codeWrong));
+  redirect("/dashboard");
+}
+
+export async function resendCode(formData: FormData) {
+  const { t } = await getI18n();
+  const phone = str(formData, "phone");
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.auth.resend({ type: "sms", phone });
+  const back = `/verify-phone?phone=${encodeURIComponent(phone)}`;
+  redirect(error ? withMessage(back, "error", t.msg.generic) : withMessage(back, "notice", t.msg.codeSent));
 }
 
 export async function signIn(formData: FormData) {
