@@ -3,6 +3,11 @@ export const SITE_NAME = "FIL HOUMA";
 // The name as written on the Arabic line of the logo plate.
 export const SITE_NAME_AR = "في الحومة";
 
+// Base URL for building absolute redirect/callback URLs (e.g. OAuth).
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+
 export type Role = "worker" | "employer" | "volunteer";
 export type Plan = "free" | "pro";
 

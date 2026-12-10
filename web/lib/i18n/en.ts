@@ -24,6 +24,7 @@ export const en = {
     howItWorks: "How it works",
     profile: "Profile",
     verifyPhone: "Verify your phone",
+    onboarding: "Finish setting up your account",
   },
   nav: {
     main: "Main",
@@ -325,6 +326,11 @@ export const en = {
     code: "Verification code",
     verify: "Verify",
     resendCode: "Resend code",
+    orDivider: "or",
+    continueGoogle: "Continue with Google",
+    continueFacebook: "Continue with Facebook",
+    onboardingHint: "One more step: tell us how you'll use FIL HOUMA and leave a phone number others can reach you on.",
+    finishSetup: "Finish setup",
   },
   notFound: { body: "This page does not exist, or it was removed.", home: "Back to open jobs" },
   // Messages that server actions redirect with.

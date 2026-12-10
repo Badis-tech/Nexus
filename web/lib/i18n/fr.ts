@@ -25,6 +25,7 @@ export const fr: Dict = {
     howItWorks: "Comment ça marche",
     profile: "Profil",
     verifyPhone: "Vérifiez votre téléphone",
+    onboarding: "Finalisez votre compte",
   },
   nav: {
     main: "Principal",
@@ -330,6 +331,11 @@ export const fr: Dict = {
     code: "Code de vérification",
     verify: "Vérifier",
     resendCode: "Renvoyer le code",
+    orDivider: "ou",
+    continueGoogle: "Continuer avec Google",
+    continueFacebook: "Continuer avec Facebook",
+    onboardingHint: "Encore une étape : dites-nous comment vous allez utiliser FIL HOUMA et laissez un numéro où l'on peut vous joindre.",
+    finishSetup: "Terminer",
   },
   notFound: { body: "Cette page n'existe pas ou a été supprimée.", home: "Retour aux missions ouvertes" },
   msg: {

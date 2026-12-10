@@ -23,6 +23,7 @@ export const ar: Dict = {
     howItWorks: "كيف يعمل",
     profile: "الملف الشخصي",
     verifyPhone: "تحقق من هاتفك",
+    onboarding: "أكمل إعداد حسابك",
   },
   nav: {
     main: "الرئيسية",
@@ -323,6 +324,11 @@ export const ar: Dict = {
     code: "رمز التحقق",
     verify: "تحقق",
     resendCode: "إعادة إرسال الرمز",
+    orDivider: "أو",
+    continueGoogle: "الاستمرار باستخدام جوجل",
+    continueFacebook: "الاستمرار باستخدام فيسبوك",
+    onboardingHint: "خطوة أخيرة: أخبرنا كيف ستستخدم فيل حومة، واترك رقم هاتف يمكن للآخرين التواصل معك عليه.",
+    finishSetup: "إنهاء الإعداد",
   },
   notFound: { body: "هذه الصفحة غير موجودة أو تم حذفها.", home: "العودة إلى المهام المتاحة" },
   msg: {

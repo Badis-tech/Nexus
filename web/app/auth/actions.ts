@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/lib/supabase-server";
-import { withMessage } from "@/lib/auth";
+import { requireViewer, withMessage } from "@/lib/auth";
 import { getCategories } from "@/lib/categories";
 import { getI18n, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 import { isTheme, THEME_COOKIE } from "@/lib/theme";
@@ -128,6 +128,39 @@ export async function signIn(formData: FormData) {
     ({ error } = await supabase.auth.signInWithPassword({ phone: phoneE164(phone), password }));
   }
   if (error) redirect(withMessage("/login", "error", t.msg.wrongLogin));
+  redirect("/dashboard");
+}
+
+// First-time setup for a Google/Facebook sign-in: the OAuth provider gives a
+// name and email, but not a role or a Tunisian phone number. The account
+// type is fixed after this, same as at signup.
+export async function completeOnboarding(formData: FormData) {
+  const { supabase, userId } = await requireViewer();
+  const { t } = await getI18n();
+  const role = str(formData, "role");
+  const fullName = str(formData, "full_name");
+  const phone = normalizePhone(str(formData, "phone"));
+  const categories = await getCategories();
+  const skills =
+    role === "employer" ? [] : formData.getAll("skills").map(String).filter((s) => categories.includes(s));
+
+  if (!["worker", "employer", "volunteer"].includes(role)) {
+    redirect(withMessage("/onboarding", "error", t.msg.chooseRole));
+  }
+  if (!fullName) redirect(withMessage("/onboarding", "error", t.msg.enterName));
+  if (role !== "employer" && skills.length === 0) redirect(withMessage("/onboarding", "error", t.msg.chooseTrade));
+  if (!phone) redirect(withMessage("/onboarding", "error", t.msg.phoneInvalid));
+
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ role, full_name: fullName, skills })
+    .eq("id", userId);
+  if (profileError) redirect(withMessage("/onboarding", "error", t.msg.generic));
+  const { error: contactError } = await supabase
+    .from("private_contacts")
+    .update({ phone: formatPhone(phone) })
+    .eq("user_id", userId);
+  if (contactError) redirect(withMessage("/onboarding", "error", t.msg.generic));
   redirect("/dashboard");
 }
 
