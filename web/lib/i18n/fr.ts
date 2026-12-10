@@ -46,6 +46,7 @@ export const fr: Dict = {
     themeDark: "Mode sombre",
     themeLight: "Mode clair",
     home: "Accueil FIL HOUMA",
+    logout: "Se déconnecter",
   },
   roles: { employer: "Employeur", worker: "Prestataire", volunteer: "Bénévole" },
   roleBlurbs: {

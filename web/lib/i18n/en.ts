@@ -45,6 +45,7 @@ export const en = {
     themeDark: "Dark mode",
     themeLight: "Light mode",
     home: "FIL HOUMA home",
+    logout: "Log out",
   },
   roles: { employer: "Employer", worker: "Worker", volunteer: "Volunteer" },
   roleBlurbs: {

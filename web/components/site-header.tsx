@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getViewer } from "@/lib/auth";
 import { getI18n, type Locale } from "@/lib/i18n";
 import { SITE_NAME, SITE_NAME_AR } from "@/lib/site";
-import { setLocale, setTheme } from "@/app/auth/actions";
+import { setLocale, setTheme, signOut } from "@/app/auth/actions";
 import { Icon } from "./icons";
 import { HeaderNav, TabBar, type NavItem } from "./nav";
 
@@ -106,6 +106,19 @@ export async function SiteHeader() {
               <Icon name="sun" size={20} />
             </button>
           </form>
+
+          {profile && (
+            <form action={signOut} className="flex">
+              <button
+                type="submit"
+                aria-label={t.nav.logout}
+                title={t.nav.logout}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-soft transition-colors duration-150 hover:bg-enamel-tint hover:text-ink"
+              >
+                <Icon name="logout" size={20} />
+              </button>
+            </form>
+          )}
 
           {action && (
             <Link href={action.href} className="btn hidden lg:inline-flex">

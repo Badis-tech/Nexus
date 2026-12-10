@@ -44,6 +44,7 @@ export const ar: Dict = {
     themeDark: "الوضع الداكن",
     themeLight: "الوضع الفاتح",
     home: "الصفحة الرئيسية لـ «في الحومة»",
+    logout: "تسجيل الخروج",
   },
   roles: { employer: "صاحب عمل", worker: "عامل", volunteer: "متطوّع" },
   roleBlurbs: {
