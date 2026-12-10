@@ -117,6 +117,25 @@ components:
     rounded: "{rounded.md}"
     padding: "8px 16px"
     height: "44px"
+  button-tint:
+    backgroundColor: "{colors.enamel-tint}"
+    textColor: "{colors.enamel-deep}"
+    rounded: "{rounded.md}"
+    padding: "8px 16px"
+    height: "44px"
+  switch:
+    offColor: "{colors.edge}"
+    onColor: "{colors.enamel}"
+    trackWidth: "44px"
+    trackHeight: "24px"
+  list-row:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.md}"
+    divider: "{colors.line}"
+  segmented:
+    backgroundColor: "{colors.ground}"
+    activeBackgroundColor: "{colors.enamel-tint}"
+    activeTextColor: "{colors.enamel-deep}"
   input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -250,6 +269,8 @@ Flat. Surfaces carry no drop shadows; depth is a white card on the pale ground w
 
 Small, sign-like corners: 6px on plaques, cards, buttons, inputs, choice rows and initials tiles; 4px on small plates (FIL HOUMA plate, score plates, volunteer plate) and tags. Active marks are 3px bars with rounded ends against the edge they sit on (under a header link or language code, on top of a phone tab, under a filter tab). Icons are a single in-house SVG set on a 24px grid with a 1.75 stroke and round joins.
 
+The one exception: a toggle switch's track is a full pill, because a slider needs a track to slide along. Nothing else — no card, button, tag or input — takes a radius past 6px.
+
 ## Components
 
 ### Plaque (signature)
@@ -267,6 +288,16 @@ In place of an amount, volunteer jobs show a small signal-red plate with the wor
 - **Ghost:** white field, edge-grey 1px stroke, ink text; hover turns the stroke enamel and the text deep enamel.
 - **Danger:** white field, deep signal stroke and text; hover signal wash.
 - **States:** 150ms colour transitions; pressed nudges down 1px; disabled at 50% opacity with a not-allowed cursor; focus is a 2px enamel outline offset 2px.
+- **Tint:** a fourth, quiet option for a coloured action that still isn't the primary one — enamel-wash field, deep-enamel text, same shape and sizing as the others; hover adds an enamel stroke.
+
+### Toggle Switch
+A plain on/off choice shown as a sliding pill: edge-grey track and thumb when off, enamel track and a white thumb when on. 44px by 24px, flat (no shadow on the track or the thumb), 150ms colour and slide transitions, a 2px enamel focus outline on the track. The one pill shape in the system (see Shapes).
+
+### Segmented Control
+A row of mutually exclusive text options on a street-ground track with 6px corners: the active segment sits on enamel wash with deep-enamel text, flat, never a floating white pill with a shadow (that would break the Flat Ground Rule).
+
+### Grouped List
+The hairline-divided row pattern already used for payment history, formalised: a white 6px-corner card holding rows divided by hairlines, each row at least 44px tall. A soft semibold caption above the card can introduce the group.
 
 ### Cards / Containers
 - **Corner Style:** 6px.

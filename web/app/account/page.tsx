@@ -105,10 +105,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Page
           )}
           {payments && payments.length > 0 && (
             <>
-              <h3 className="mt-6 text-sm font-semibold text-soft">{t.account.payments}</h3>
-              <ul className="mt-1 divide-y divide-line text-[0.9375rem]">
+              <h3 className="list-section-header mt-6">{t.account.payments}</h3>
+              <ul className="list text-[0.9375rem]">
                 {payments.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+                  <li key={p.id} className="list-row flex-wrap gap-x-4 gap-y-1">
                     <span>{date(p.created_at)} · {t.pricing.planNames[p.plan as Plan] ?? p.plan}</span>
                     <span className="flex items-center gap-2">
                       <span className="num font-semibold">{p.amount} {p.currency}</span>
