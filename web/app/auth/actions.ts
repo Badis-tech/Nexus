@@ -84,6 +84,10 @@ export async function signUp(formData: FormData) {
     console.error("signUp failed:", error.code, error.message);
     redirect(withMessage("/signup", "error", t.msg.generic));
   }
+  // For a phone that is already confirmed on another account, Supabase does
+  // not error: it returns a decoy user with no identities, so a stranger
+  // can't tell who already has an account. Catch that case here instead.
+  if (data.user?.identities?.length === 0) redirect(withMessage("/signup", "error", t.msg.phoneTaken));
   // No session back means phone confirmation is on: an SMS code was just
   // sent, and the account only gets a session once it is verified.
   if (!data.session) redirect(`/verify-phone?phone=${encodeURIComponent(phoneE164(phone))}`);
