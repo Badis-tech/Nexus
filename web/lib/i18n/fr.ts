@@ -24,6 +24,8 @@ export const fr: Dict = {
     job: "Mission",
     howItWorks: "Comment ça marche",
     profile: "Profil",
+    verifyPhone: "Vérifiez votre téléphone",
+    onboarding: "Finalisez votre compte",
   },
   nav: {
     main: "Principal",
@@ -44,6 +46,7 @@ export const fr: Dict = {
     themeDark: "Mode sombre",
     themeLight: "Mode clair",
     home: "Accueil FIL HOUMA",
+    logout: "Se déconnecter",
   },
   roles: { employer: "Employeur", worker: "Prestataire", volunteer: "Bénévole" },
   roleBlurbs: {
@@ -170,6 +173,9 @@ export const fr: Dict = {
     yourRequest: "Votre demande :",
     withdraw: "Retirer",
     backOut: "Se désister (baisse votre score)",
+    zonesTitle: "Missions par zone",
+    zoneJobs: (n) => `${n} ${plural(n, "mission ouverte", "missions ouvertes")}`,
+    zonePinHint: "Les repères montrent les missions avec une position exacte. Les autres comptent aussi, mais n'apparaissent pas sur la carte.",
   },
   job: {
     posted: (date) => `Publiée le ${date}`,
@@ -224,6 +230,12 @@ export const fr: Dict = {
     budget: (currency) => `Budget en ${currency} (facultatif)`,
     volunteer:
       "C'est une action de quartier non payée (par exemple un nettoyage de rue). Les bénévoles peuvent la rejoindre et le budget est ignoré.",
+    useLocation: "Utiliser ma position actuelle",
+    locationAdded: "Position ajoutée.",
+    locationFailed: "Impossible d'obtenir votre position. La mission n'utilisera que la ville.",
+    photos: "Photos",
+    photosHint: "Jusqu'à 4 photos. Aide les prestataires à chiffrer avant de postuler.",
+    viewOnMap: "Voir sur la carte",
     submit: "Publier la mission",
   },
   jobPhotos: {
@@ -335,6 +347,15 @@ export const fr: Dict = {
     tradeHint: "Choisissez-en un ou plusieurs. Vous pourrez changer cela dans votre compte.",
     min8NoReset: "Au moins 8 caractères. Gardez-le bien : il ne peut pas encore être réinitialisé.",
     forgotNoReset: "Mot de passe oublié ? Il ne peut pas encore être réinitialisé.",
+    verifyHint: (phone: string) => `Nous avons envoyé un code à 6 chiffres par SMS au ${phone}.`,
+    code: "Code de vérification",
+    verify: "Vérifier",
+    resendCode: "Renvoyer le code",
+    orDivider: "ou",
+    continueGoogle: "Continuer avec Google",
+    continueFacebook: "Continuer avec Facebook",
+    onboardingHint: "Encore une étape : dites-nous comment vous allez utiliser FIL HOUMA et laissez un numéro où l'on peut vous joindre.",
+    finishSetup: "Terminer",
   },
   notFound: { body: "Cette page n'existe pas ou a été supprimée.", home: "Retour aux missions ouvertes" },
   msg: {
@@ -372,6 +393,8 @@ export const fr: Dict = {
     photoTooLarge: "Cette photo est trop lourde. Restez sous 4 Mo.",
     photoAdded: "Photo ajoutée.",
     photoRemoved: "Photo retirée.",
+    codeWrong: "Code incorrect ou expiré. Réessayez.",
+    codeSent: "Code envoyé.",
   },
   db: {
     "accept someone before marking the job as done": "Acceptez quelqu'un avant de marquer la mission comme terminée.",

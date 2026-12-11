@@ -8,7 +8,6 @@ import { signOut } from "@/app/auth/actions";
 import { changePassword, changePlan, deleteAccount, updateProfile } from "@/app/account/actions";
 import { getCategories } from "@/lib/categories";
 import { PLANS } from "@/lib/plans";
-import { formatPhone, phoneFromLogin } from "@/lib/phone";
 import type { Plan } from "@/lib/site";
 
 export const generateMetadata = pageTitle("account");
@@ -21,15 +20,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Page
     supabase.from("private_contacts").select("phone").eq("user_id", userId).maybeSingle(),
     supabase.from("payments").select("id, plan, amount, currency, status, created_at").order("created_at", { ascending: false }).limit(20),
   ]);
-  // What this person types to log in: their sign-up number, or an older account's email.
-  const loginPhone = phoneFromLogin(email);
   const plan = PLANS[profile.role].find((p) => p.id === profile.plan)!;
   const hasPro = PLANS[profile.role].some((p) => p.id === "pro");
 
   return (
     <div className="mx-auto max-w-xl">
       <Flash params={await searchParams} />
-      <Plaque text={titlePlate("account")} sub={<span dir="ltr" className="num">{loginPhone ? formatPhone(loginPhone) : email}</span>} />
+      <Plaque text={titlePlate("account")} sub={<span dir="ltr" className="num">{contact?.phone || email}</span>} />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link href={`/users/${userId}`} className="link text-[0.9375rem]">{t.account.publicCard}</Link>
@@ -108,10 +105,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Page
           )}
           {payments && payments.length > 0 && (
             <>
-              <h3 className="mt-6 text-sm font-semibold text-soft">{t.account.payments}</h3>
-              <ul className="mt-1 divide-y divide-line text-[0.9375rem]">
+              <h3 className="list-section-header mt-6">{t.account.payments}</h3>
+              <ul className="list text-[0.9375rem]">
                 {payments.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
+                  <li key={p.id} className="list-row flex-wrap gap-x-4 gap-y-1">
                     <span>{date(p.created_at)} · {t.pricing.planNames[p.plan as Plan] ?? p.plan}</span>
                     <span className="flex items-center gap-2">
                       <span className="num font-semibold">{p.amount} {p.currency}</span>

@@ -61,6 +61,15 @@ export default async function SignupPage({ searchParams }: { searchParams: PageP
         </div>
         <button className="btn w-full" type="submit">{t.auth.create}</button>
       </form>
+      <div className="my-4 flex items-center gap-3 text-sm text-soft">
+        <span className="h-px flex-1 bg-line" />
+        {t.auth.orDivider}
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <div className="space-y-2">
+        <a className="btn-ghost block w-full text-center" href="/auth/oauth?provider=google">{t.auth.continueGoogle}</a>
+        <a className="btn-ghost block w-full text-center" href="/auth/oauth?provider=facebook">{t.auth.continueFacebook}</a>
+      </div>
       <p className="mt-4 text-[0.9375rem] text-soft">
         {t.auth.haveAccount} <Link className="link" href="/login">{t.auth.login}</Link>
       </p>

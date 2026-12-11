@@ -1,0 +1,62 @@
+import { completeOnboarding } from "@/app/auth/actions";
+import { requireViewer } from "@/lib/auth";
+import { getCategories } from "@/lib/categories";
+import { getI18n, pageTitle } from "@/lib/i18n";
+import { Flash, type PageParams } from "@/components/flash";
+import { Plaque } from "@/components/plaque";
+import { ROLES } from "@/lib/site";
+
+export const generateMetadata = pageTitle("onboarding");
+
+export default async function OnboardingPage({ searchParams }: { searchParams: PageParams }) {
+  const { profile } = await requireViewer();
+  const [{ t, titlePlate, category }, categories] = await Promise.all([getI18n(), getCategories()]);
+
+  return (
+    <div className="mx-auto max-w-md">
+      <Flash params={await searchParams} />
+      <Plaque text={titlePlate("onboarding")} size="md" />
+      <p className="hint mt-2">{t.auth.onboardingHint}</p>
+      <form action={completeOnboarding} className="card mt-2 space-y-5">
+        <fieldset>
+          <legend className="label">{t.auth.joiningAs}</legend>
+          <div className="space-y-2">
+            {ROLES.map((role) => (
+              <label key={role} className="choice">
+                <input type="radio" name="role" value={role} required defaultChecked={profile.role === role} className="mt-0.5" />
+                <span>
+                  <span className="block font-semibold">{t.roles[role]}</span>
+                  <span className="block text-sm text-soft">{t.roleBlurbs[role]}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="hint">{t.auth.typeFixed}</p>
+        </fieldset>
+        <div>
+          <label className="label" htmlFor="full_name">{t.auth.name}</label>
+          <input className="input" id="full_name" name="full_name" autoComplete="name" maxLength={80} required defaultValue={profile.full_name} />
+        </div>
+        {/* Hidden for employers by CSS (.trade-pick in globals.css); the server ignores it for them too. */}
+        <fieldset className="trade-pick">
+          <legend className="label">{t.auth.trade}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {categories.map((c) => (
+              <label key={c} className="choice items-center gap-2.5 px-3 py-2 text-[0.9375rem]">
+                <input type="checkbox" name="skills" value={c} defaultChecked={profile.skills.includes(c)} />
+                {category(c)}
+              </label>
+            ))}
+          </div>
+          <p className="hint">{t.auth.tradeHint}</p>
+        </fieldset>
+        <div>
+          <label className="label" htmlFor="phone">{t.auth.phone}</label>
+          <input className="input num" id="phone" name="phone" type="tel" dir="ltr" autoComplete="tel" placeholder="22 123 456" required aria-describedby="phone-hint" />
+          <p className="hint" id="phone-hint">{t.auth.phoneHint}</p>
+        </div>
+        <button className="btn w-full" type="submit">{t.auth.finishSetup}</button>
+      </form>
+    </div>
+  );
+}

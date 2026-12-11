@@ -21,6 +21,35 @@ const PHOTO_EXTENSIONS: Record<string, string> = {
 // bodySizeLimit (next.config.ts), both 4 MB for the same reason.
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
+// A GPS reading outside range, or missing, just means "no exact location" —
+// coordinates are an optional extra on top of the required city, never a
+// reason to reject the job.
+function parseCoord(raw: string, min: number, max: number): number | null {
+  const n = Number(raw);
+  return raw !== "" && Number.isFinite(n) && n >= min && n <= max ? n : null;
+}
+
+// Uploads whatever photos came with the posting form straight away, as
+// "brief" photos. Best-effort: a bad file here does not undo the job post,
+// which has already succeeded by the time this runs.
+async function saveInitialPhotos(
+  supabase: Awaited<ReturnType<typeof requireViewer>>["supabase"],
+  jobId: string,
+  uploaderId: string,
+  files: FormDataEntryValue[],
+) {
+  const photos = files.filter((f): f is File => f instanceof File && f.size > 0).slice(0, 4);
+  for (const file of photos) {
+    const extension = PHOTO_EXTENSIONS[file.type];
+    if (!extension || file.size > MAX_PHOTO_BYTES) continue;
+    const path = `${jobId}/brief/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from(JOB_PHOTOS_BUCKET).upload(path, file, { contentType: file.type });
+    if (uploadError) continue;
+    const { error: rowError } = await supabase.from("job_photos").insert({ job_id: jobId, uploader_id: uploaderId, kind: "brief", path });
+    if (rowError) await supabase.storage.from(JOB_PHOTOS_BUCKET).remove([path]);
+  }
+}
+
 export async function createJob(formData: FormData) {
   const { supabase, userId } = await requireViewer();
   const { t, dbError } = await getI18n();
@@ -28,6 +57,8 @@ export async function createJob(formData: FormData) {
   const budgetRaw = str(formData, "budget");
   const budget = isVolunteer || budgetRaw === "" ? null : Number(budgetRaw);
   const category = str(formData, "category");
+  const lat = parseCoord(str(formData, "lat"), -90, 90);
+  const lng = parseCoord(str(formData, "lng"), -180, 180);
 
   if (!category) redirect(withMessage("/jobs/new", "error", t.msg.chooseCategory));
   if (budget !== null && (!Number.isFinite(budget) || budget < 0)) {
@@ -44,10 +75,16 @@ export async function createJob(formData: FormData) {
       city: str(formData, "city"),
       budget,
       is_volunteer: isVolunteer,
+      // Both or neither: a GPS reading always has both coordinates.
+      lat: lat !== null && lng !== null ? lat : null,
+      lng: lat !== null && lng !== null ? lng : null,
     })
     .select("id")
     .single();
   if (error) redirect(withMessage("/jobs/new", "error", dbError(error)));
+
+  await saveInitialPhotos(supabase, data.id, userId, formData.getAll("photos"));
+
   revalidatePath("/");
   redirect(withMessage(`/jobs/${data.id}`, "notice", t.msg.jobLive));
 }

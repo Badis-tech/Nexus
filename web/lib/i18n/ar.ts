@@ -22,6 +22,8 @@ export const ar: Dict = {
     job: "مهمة",
     howItWorks: "كيف يعمل",
     profile: "الملف الشخصي",
+    verifyPhone: "تحقق من هاتفك",
+    onboarding: "أكمل إعداد حسابك",
   },
   nav: {
     main: "الرئيسية",
@@ -42,6 +44,7 @@ export const ar: Dict = {
     themeDark: "الوضع الداكن",
     themeLight: "الوضع الفاتح",
     home: "الصفحة الرئيسية لـ «في الحومة»",
+    logout: "تسجيل الخروج",
   },
   roles: { employer: "صاحب عمل", worker: "عامل", volunteer: "متطوّع" },
   roleBlurbs: {
@@ -166,6 +169,9 @@ export const ar: Dict = {
     yourRequest: "طلبك:",
     withdraw: "سحب",
     backOut: "انسحاب (يخفّض نقاطك)",
+    zonesTitle: "المهام حسب المنطقة",
+    zoneJobs: (n) => `المهام المفتوحة: ${n}`,
+    zonePinHint: "العلامات تُظهر المهام ذات الموقع الدقيق. المهام الأخرى محسوبة أيضًا، لكنها لا تظهر على الخريطة.",
   },
   job: {
     posted: (date) => `نُشرت في ${date}`,
@@ -219,6 +225,12 @@ export const ar: Dict = {
     budget: (currency) => `الميزانية بـ ${currency} (اختياري)`,
     volunteer:
       "هذا عمل تطوّعي غير مدفوع (مثل تنظيف شارع). يمكن للمتطوّعين الانضمام إليه ولا تُحتسب الميزانية.",
+    useLocation: "استخدم موقعي الحالي",
+    locationAdded: "تمت إضافة الموقع.",
+    locationFailed: "تعذّر تحديد موقعك. ستُستخدم المدينة فقط.",
+    photos: "صور",
+    photosHint: "حتى 4 صور. تساعد العمال على تقدير السعر بدقة قبل التقديم.",
+    viewOnMap: "عرض على الخريطة",
     submit: "انشر المهمة",
   },
   jobPhotos: {
@@ -328,6 +340,15 @@ export const ar: Dict = {
     tradeHint: "اختر واحدًا أو أكثر. يمكنك تغييره لاحقًا من حسابك.",
     min8NoReset: "8 أحرف على الأقل. احتفظ بها جيدًا: لا يمكن استرجاعها حاليًا.",
     forgotNoReset: "نسيت كلمة السر؟ لا يمكن استرجاعها حاليًا.",
+    verifyHint: (phone: string) => `أرسلنا رمزًا من 6 أرقام عبر رسالة قصيرة إلى ${phone}.`,
+    code: "رمز التحقق",
+    verify: "تحقق",
+    resendCode: "إعادة إرسال الرمز",
+    orDivider: "أو",
+    continueGoogle: "الاستمرار باستخدام جوجل",
+    continueFacebook: "الاستمرار باستخدام فيسبوك",
+    onboardingHint: "خطوة أخيرة: أخبرنا كيف ستستخدم فيل حومة، واترك رقم هاتف يمكن للآخرين التواصل معك عليه.",
+    finishSetup: "إنهاء الإعداد",
   },
   notFound: { body: "هذه الصفحة غير موجودة أو تم حذفها.", home: "العودة إلى المهام المتاحة" },
   msg: {
@@ -365,6 +386,8 @@ export const ar: Dict = {
     photoTooLarge: "هذه الصورة كبيرة جدًا. يجب أن تكون أقل من 4 ميغابايت.",
     photoAdded: "تمت إضافة الصورة.",
     photoRemoved: "تمت إزالة الصورة.",
+    codeWrong: "رمز خاطئ أو منتهي الصلاحية. حاول مرة أخرى.",
+    codeSent: "تم إرسال الرمز.",
   },
   db: {
     "accept someone before marking the job as done": "اقبل شخصًا قبل تحديد المهمة كمنجزة.",

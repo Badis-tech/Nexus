@@ -8,6 +8,8 @@ import { withdrawApplication } from "@/app/jobs/actions";
 import { MONTHLY_LIMIT } from "@/lib/plans";
 import { CARD_COLUMNS, JOB_COLUMNS, type CardUser, type Job } from "@/lib/site";
 import { UserCard } from "@/components/user-card";
+import { ZoneMap } from "@/components/zone-map";
+import { ZONES, jobInZone } from "@/lib/zones";
 
 export const generateMetadata = pageTitle("yourJobs");
 
@@ -21,6 +23,25 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
 
   let body: React.ReactNode;
   let used = 0;
+
+  const { data: openJobs } = await supabase
+    .from("jobs")
+    .select("id, title, city, lat, lng, is_volunteer")
+    .eq("status", "open")
+    .limit(500);
+  const openRows = (openJobs ?? []) as { id: string; title: string; city: string; lat: number | null; lng: number | null; is_volunteer: boolean }[];
+  const zoneSection = (
+    <div className="mt-3">
+      <h2 className="mb-2 text-lg font-bold">{t.dashboard.zonesTitle}</h2>
+      <p className="hint mb-3">{t.dashboard.zonePinHint}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {ZONES.map((zone) => {
+          const jobs = openRows.filter((j) => jobInZone(j, zone));
+          return <ZoneMap key={zone.key} zone={zone} jobs={jobs} label={t.dashboard.zoneJobs(jobs.length)} />;
+        })}
+      </div>
+    </div>
+  );
 
   if (profile.role === "employer") {
     const { data } = await supabase
@@ -109,6 +130,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
           profile.plan === "pro" ? t.dashboard.planPro : t.dashboard.planFree
         }`}
       />
+      {zoneSection}
       {limit != null && (
         <p className="card mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.9375rem]">
           <span className="num">

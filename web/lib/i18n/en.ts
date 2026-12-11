@@ -23,6 +23,8 @@ export const en = {
     job: "Job",
     howItWorks: "How it works",
     profile: "Profile",
+    verifyPhone: "Verify your phone",
+    onboarding: "Finish setting up your account",
   },
   nav: {
     main: "Main",
@@ -43,6 +45,7 @@ export const en = {
     themeDark: "Dark mode",
     themeLight: "Light mode",
     home: "FIL HOUMA home",
+    logout: "Log out",
   },
   roles: { employer: "Employer", worker: "Worker", volunteer: "Volunteer" },
   roleBlurbs: {
@@ -168,6 +171,9 @@ export const en = {
     yourRequest: "Your request:",
     withdraw: "Withdraw",
     backOut: "Back out (lowers your score)",
+    zonesTitle: "Jobs by zone",
+    zoneJobs: (n: number) => `${n} open ${plural(n, "job", "jobs")}`,
+    zonePinHint: "Pins show jobs with an exact location. Jobs without one still count, but aren't marked on the map.",
   },
   job: {
     posted: (date: string) => `Posted ${date}`,
@@ -221,6 +227,12 @@ export const en = {
     budget: (currency: string) => `Budget in ${currency} (optional)`,
     volunteer:
       "This is an unpaid community job (for example a street clean-up). Volunteers can join it and the budget is ignored.",
+    useLocation: "Use my current location",
+    locationAdded: "Location added.",
+    locationFailed: "Could not get your location. The job will use the city only.",
+    photos: "Photos",
+    photosHint: "Up to 4 photos. Helps workers quote accurately before they apply.",
+    viewOnMap: "View on map",
     submit: "Post job",
   },
   jobPhotos: {
@@ -330,6 +342,15 @@ export const en = {
     tradeHint: "Pick one or more. You can change this later in your account.",
     min8NoReset: "At least 8 characters. Keep it safe: it cannot be reset yet.",
     forgotNoReset: "Forgot your password? It cannot be reset yet.",
+    verifyHint: (phone: string) => `We sent a 6-digit code by SMS to ${phone}.`,
+    code: "Verification code",
+    verify: "Verify",
+    resendCode: "Resend code",
+    orDivider: "or",
+    continueGoogle: "Continue with Google",
+    continueFacebook: "Continue with Facebook",
+    onboardingHint: "One more step: tell us how you'll use FIL HOUMA and leave a phone number others can reach you on.",
+    finishSetup: "Finish setup",
   },
   notFound: { body: "This page does not exist, or it was removed.", home: "Back to open jobs" },
   // Messages that server actions redirect with.
@@ -368,6 +389,8 @@ export const en = {
     photoTooLarge: "That photo is too large. Keep it under 4 MB.",
     photoAdded: "Photo added.",
     photoRemoved: "Photo removed.",
+    codeWrong: "Wrong or expired code. Try again.",
+    codeSent: "Code sent.",
   },
   // Messages raised by the database, keyed by their English text.
   db: {

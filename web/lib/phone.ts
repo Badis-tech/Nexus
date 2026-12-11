@@ -1,8 +1,6 @@
-// Accounts log in with a Tunisian mobile number and a password. Supabase Auth
-// still needs an email-shaped login name, so the number is turned into one on
-// a reserved domain (RFC 2606: `.invalid` can never receive mail). No email is
-// ever sent to it; "Confirm email" must stay off in Supabase Auth settings.
-const LOGIN_DOMAIN = "phone.nexus.invalid";
+// Accounts log in with a Tunisian mobile number and a password, using
+// Supabase Auth's native `phone` identifier (not email). A handful of demo
+// accounts predate this and still log in with a real email address.
 
 // "+216 22 123 456", "0021622123456", "22-123-456" -> "22123456". Tunisian
 // numbers are 8 digits and never start with 0 or 1. Anything else is null.
@@ -17,10 +15,5 @@ export function normalizePhone(input: string): string | null {
 export const formatPhone = (digits: string) =>
   `+216 ${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
 
-export const loginEmail = (digits: string) => `${digits}@${LOGIN_DOMAIN}`;
-
-// The phone number behind a login name, or null for an older email account.
-export function phoneFromLogin(email: string | null): string | null {
-  const m = email?.match(/^(\d{8})@phone\.nexus\.invalid$/);
-  return m ? m[1] : null;
-}
+// E.164, for Supabase Auth's `phone` field: "+21622123456".
+export const phoneE164 = (digits: string) => `+216${digits}`;
