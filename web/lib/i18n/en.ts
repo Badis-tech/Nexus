@@ -171,6 +171,9 @@ export const en = {
     yourRequest: "Your request:",
     withdraw: "Withdraw",
     backOut: "Back out (lowers your score)",
+    zonesTitle: "Jobs by zone",
+    zoneJobs: (n: number) => `${n} open ${plural(n, "job", "jobs")}`,
+    zonePinHint: "Pins show jobs with an exact location. Jobs without one still count, but aren't marked on the map.",
   },
   job: {
     posted: (date: string) => `Posted ${date}`,

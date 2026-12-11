@@ -267,6 +267,15 @@
     @apply bg-enamel-tint text-enamel-deep;
   }
 
+  /* Job pin on a zone capture: a white ring stands in for a shadow here,
+     since a mark on a photo needs to read against any background. */
+  .map-pin {
+    @apply absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-enamel;
+  }
+  .map-pin-volunteer {
+    @apply bg-signal;
+  }
+
   .num {
     font-variant-numeric: tabular-nums;
   }

@@ -173,6 +173,9 @@ export const fr: Dict = {
     yourRequest: "Votre demande :",
     withdraw: "Retirer",
     backOut: "Se désister (baisse votre score)",
+    zonesTitle: "Missions par zone",
+    zoneJobs: (n) => `${n} ${plural(n, "mission ouverte", "missions ouvertes")}`,
+    zonePinHint: "Les repères montrent les missions avec une position exacte. Les autres comptent aussi, mais n'apparaissent pas sur la carte.",
   },
   job: {
     posted: (date) => `Publiée le ${date}`,
