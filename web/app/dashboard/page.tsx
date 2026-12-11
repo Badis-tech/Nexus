@@ -23,28 +23,25 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pa
 
   let body: React.ReactNode;
   let used = 0;
-  let zoneSection: React.ReactNode = null;
 
-  if (profile.role === "worker") {
-    const { data: openJobs } = await supabase
-      .from("jobs")
-      .select("id, title, city, lat, lng, is_volunteer")
-      .eq("status", "open")
-      .limit(500);
-    const rows = (openJobs ?? []) as { id: string; title: string; city: string; lat: number | null; lng: number | null; is_volunteer: boolean }[];
-    zoneSection = (
-      <div className="mt-3">
-        <h2 className="mb-2 text-lg font-bold">{t.dashboard.zonesTitle}</h2>
-        <p className="hint mb-3">{t.dashboard.zonePinHint}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {ZONES.map((zone) => {
-            const jobs = rows.filter((j) => jobInZone(j, zone));
-            return <ZoneMap key={zone.key} zone={zone} jobs={jobs} label={t.dashboard.zoneJobs(jobs.length)} />;
-          })}
-        </div>
+  const { data: openJobs } = await supabase
+    .from("jobs")
+    .select("id, title, city, lat, lng, is_volunteer")
+    .eq("status", "open")
+    .limit(500);
+  const openRows = (openJobs ?? []) as { id: string; title: string; city: string; lat: number | null; lng: number | null; is_volunteer: boolean }[];
+  const zoneSection = (
+    <div className="mt-3">
+      <h2 className="mb-2 text-lg font-bold">{t.dashboard.zonesTitle}</h2>
+      <p className="hint mb-3">{t.dashboard.zonePinHint}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {ZONES.map((zone) => {
+          const jobs = openRows.filter((j) => jobInZone(j, zone));
+          return <ZoneMap key={zone.key} zone={zone} jobs={jobs} label={t.dashboard.zoneJobs(jobs.length)} />;
+        })}
       </div>
-    );
-  }
+    </div>
+  );
 
   if (profile.role === "employer") {
     const { data } = await supabase
