@@ -25,7 +25,7 @@ export async function Amount({ job, large = false }: { job: Pick<Job, "budget" |
 
 export async function JobStatus({ status }: { status: Job["status"] }) {
   const { t } = await getI18n();
-  const tone = { open: "tag-blue", assigned: "", done: "tag-ink", cancelled: "tag-quiet" }[status];
+  const tone = { open: "tag-blue", assigned: "", done: "tag-ink", cancelled: "tag-quiet tag-struck" }[status];
   return <span className={`tag ${tone}`}>{t.jobStatus[status]}</span>;
 }
 

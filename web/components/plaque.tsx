@@ -39,7 +39,7 @@ export function Plaque({
           </span>
         )}
       </Tag>
-      {sub && <p className="mt-2 text-sm font-normal text-on-enamel">{sub}</p>}
+      {sub && <p className="mt-2 text-sm font-normal text-soft">{sub}</p>}
     </div>
   );
 }

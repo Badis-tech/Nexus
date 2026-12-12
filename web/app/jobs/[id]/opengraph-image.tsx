@@ -37,7 +37,7 @@ export default async function JobImage({ params }: { params: Promise<{ id: strin
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "#0b4ea2",
+          background: "#1f3f66",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
