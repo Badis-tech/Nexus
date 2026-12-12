@@ -1,31 +1,41 @@
 @import "tailwindcss";
 
-/* Plaque: enamel street-plate blue on a pale ground. See DESIGN.md.
+/* The Hanout Ledger: FIL HOUMA's trust score read as a corner-shop credit
+   notebook rather than a street sign. See DESIGN.md.
    Each token is a light-dark() pair; `color-scheme` on <html> picks the side
-   (the system setting by default, or the reader's choice from the header). */
+   (the system setting by default, or the reader's choice from the header).
+   Both sides keep the same warm paper-and-ink hue, inverted, not replaced
+   with a cool neutral: night is the ledger closed at the end of the day,
+   not a different material. */
 @theme {
-  /* Text, marks and borders in the enamel family. */
-  --color-enamel: light-dark(#0b4ea2, #6aa5f0);
-  --color-enamel-deep: light-dark(#083b7c, #a3c8f7);
-  --color-enamel-tint: light-dark(#e2ebf6, #172e4b);
-  --color-on-enamel: #d6e3f5;
-  /* Solid fills that carry white text: plates and primary buttons. Street
-     plates stay enamel blue in the dark; only the page around them changes. */
-  --color-plate: light-dark(#0b4ea2, #1d5bb0);
-  --color-plate-deep: light-dark(#083b7c, #174a91);
-  --color-surface: light-dark(#ffffff, #151c24);
-  --color-ground: light-dark(#eef1f4, #0d1218);
-  --color-line: light-dark(#d3d9df, #27323d);
-  --color-edge: light-dark(#8894a0, #56636f);
-  --color-ink: light-dark(#101820, #e5eaef);
-  --color-soft: light-dark(#56626e, #9ba7b3);
-  --color-signal: light-dark(#d8322a, #c9372e);
-  --color-signal-deep: light-dark(#b3241d, #ff8a80);
-  --color-signal-tint: light-dark(#fbe9e7, #3a1715);
+  /* Ink: the pen colour used for plates, primary buttons, marks and focus. */
+  --color-enamel: light-dark(#1f3f66, #7fb0e6);
+  --color-enamel-deep: light-dark(#15304f, #aecbf2);
+  --color-enamel-tint: light-dark(#dce6ef, #1c2c3d);
+  /* Solid fills that carry pale text: primary buttons and the stamped
+     "done" tag. These hold a committed ink blue in both themes, the way a
+     stamp's ink doesn't fade just because the shop closed for the night. */
+  --color-plate: light-dark(#1f3f66, #2c5888);
+  --color-plate-deep: light-dark(#15304f, #1f466f);
+  --color-surface: light-dark(#f4ecd8, #241c10);
+  --color-ground: light-dark(#e8ddc0, #140f08);
+  --color-line: light-dark(#cdbd92, #332a1a);
+  --color-edge: light-dark(#a9976a, #5c4d33);
+  --color-ink: light-dark(#2a2318, #ead9b0);
+  --color-soft: light-dark(#6d5f44, #a99669);
+  --color-signal: light-dark(#a6433a, #c2554a);
+  --color-signal-deep: light-dark(#7c2f20, #e8a89c);
+  --color-signal-tint: light-dark(#f3e0da, #3a1f1a);
 }
 
 @theme inline {
-  --font-sans: var(--font-alexandria), "Segoe UI", Tahoma, system-ui, sans-serif;
+  /* Working prose, in both scripts. */
+  --font-sans: var(--font-archivo), var(--font-noto-arabic), "Segoe UI", Tahoma, system-ui, sans-serif;
+  /* A plate's lettering: Arabic in a calligraphic hand, Latin struck like a
+     typewriter ribbon. Also every ink stamp (status tags). */
+  --font-display: var(--font-amiri), var(--font-courier-prime), Georgia, serif;
+  /* Every tabular figure: money, scores, counts, plan usage. */
+  --font-mono: var(--font-courier-prime), ui-monospace, monospace;
 }
 
 @layer base {
@@ -76,44 +86,64 @@
 }
 
 @layer components {
-  /* The plate: enamel field, white keyline set in from the edge. */
+  /* The plate, now a ledger entry: paper, not enamel. A single ink rule runs
+     under the heading like the ruled baseline of notebook paper; its colour
+     carries the same meaning the old filled plate carried. A faint grain
+     keeps it from reading as a flat colour swatch. */
   .plate {
-    --plate-gap: 3px;
-    --plate-line: 1.5px;
-    --plate-fill: var(--color-plate);
-    background: var(--plate-fill);
-    color: #fff;
-    border-radius: 6px;
-    box-shadow:
-      inset 0 0 0 var(--plate-gap) var(--plate-fill),
-      inset 0 0 0 calc(var(--plate-gap) + var(--plate-line)) #fff;
+    --plate-rule: var(--color-enamel);
+    position: relative;
+    overflow: hidden;
+    padding: 0.875rem 1rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-edge);
+    border-radius: 3px;
+    box-shadow: inset 0 -3px 0 0 var(--plate-rule);
     text-align: center;
-    font-weight: 700;
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+  .plate > * {
+    position: relative;
+    z-index: 1;
   }
   .plate-sm {
-    --plate-gap: 2px;
-    --plate-line: 1px;
-    border-radius: 4px;
+    border-radius: 2px;
+    box-shadow: inset 0 -2px 0 0 var(--plate-rule);
   }
   .plate-red {
-    --plate-fill: var(--color-signal);
+    --plate-rule: var(--color-signal);
+    color: var(--color-signal-deep);
   }
-  /* A weaker score: the same plate, unfilled. */
+  /* A weaker score: the same plate, ruled in edge-grey instead of ink. */
   .plate-hollow {
-    background: var(--color-surface);
+    --plate-rule: var(--color-edge);
     color: var(--color-enamel-deep);
-    box-shadow:
-      inset 0 0 0 1.5px var(--color-enamel),
-      inset 0 0 0 3px var(--color-surface),
-      inset 0 0 0 4px var(--color-enamel);
   }
+  /* The Latin line of a plate: struck like a typewriter ribbon. Courier
+     Prime's bold is a real weight, not a synthesised one. */
   .plate-latin {
+    font-family: var(--font-display);
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
   }
   /* Arabic letters join: spacing them apart breaks the words. */
   .plate-latin:lang(ar) {
     letter-spacing: 0;
+  }
+  /* The Arabic line of a plate: Amiri's bold is a real weight too. */
+  .plate [lang="ar"] {
+    font-family: var(--font-display);
+    font-weight: 700;
   }
 
   .btn,
@@ -171,14 +201,30 @@
   .tag {
     @apply inline-flex items-center rounded border border-line bg-ground px-2 py-0.5 text-[0.8125rem] leading-snug font-semibold text-ink;
   }
+  /* Status tags read as stamps: an open one is only outlined, still waiting
+     to be sealed; a done one is struck solid, like a closed ledger entry. */
+  .tag-blue,
+  .tag-ink {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border-radius: 2px;
+  }
   .tag-blue {
-    @apply border-transparent bg-enamel-tint text-enamel-deep;
+    @apply border-enamel bg-transparent text-enamel;
   }
   .tag-ink {
     @apply border-transparent bg-ink text-surface;
   }
   .tag-quiet {
     @apply bg-surface font-medium text-soft;
+  }
+  /* A cancelled job specifically: struck through, like a corrected ledger
+     line. Kept apart from .tag-quiet, which also carries plain skill tags
+     that should never look crossed out. */
+  .tag-struck {
+    text-decoration: line-through;
   }
 
   /* Choice rows: a radio or checkbox with its label, selectable as one target. */
@@ -191,8 +237,8 @@
   }
 
   /* Toggle switch: a plain on/off choice. The one pill in the system — a
-     slider needs a track to slide along — everything else keeps its 6px
-     sign-corners. Flat: no shadow on the track or the thumb. */
+     slider needs a track to slide along — everything else keeps its small,
+     stamped corners. Flat: no shadow on the track or the thumb. */
   .switch {
     display: inline-flex;
     align-items: center;
@@ -276,7 +322,10 @@
     @apply bg-signal;
   }
 
+  /* Every figure reads as a ledger column: tabular, in the hand that writes
+     numbers, not the hand that writes sentences. */
   .num {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 

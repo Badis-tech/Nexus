@@ -1,15 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria } from "next/font/google";
+import { Archivo, Noto_Sans_Arabic, Amiri, Courier_Prime } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { getI18n } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getTheme } from "@/lib/theme";
 
-// One family for Latin and Arabic, so both lines of a plate share a voice.
-const alexandria = Alexandria({
-  subsets: ["latin", "latin-ext", "arabic"],
-  variable: "--font-alexandria",
+// Working text, in both scripts: plain and legible, like a notebook's prose.
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+const notoArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-arabic",
+  display: "swap",
+});
+// Display: a plate's two lines, set like an inscription rather than a sign.
+const amiri = Amiri({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--font-amiri",
+  display: "swap",
+});
+// Also carries every tabular figure (money, scores, counts): a ledger column.
+const courierPrime = Courier_Prime({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-courier-prime",
   display: "swap",
 });
 
@@ -35,7 +56,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const { locale, dir } = await getI18n();
   const theme = await getTheme();
   return (
-    <html lang={locale} dir={dir} data-theme={theme ?? undefined} className={`${alexandria.variable} h-full antialiased`}>
+    <html
+      lang={locale}
+      dir={dir}
+      data-theme={theme ?? undefined}
+      className={`${archivo.variable} ${notoArabic.variable} ${amiri.variable} ${courierPrime.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         {/* Bottom padding on phones clears the fixed tab bar. */}

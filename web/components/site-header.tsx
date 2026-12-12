@@ -52,7 +52,7 @@ export async function SiteHeader() {
           <Link
             href="/"
             aria-label={t.nav.home}
-            className="plate plate-sm me-1 px-3 pt-1.5 pb-1.5 leading-none transition-colors duration-150 hover:[--plate-fill:var(--color-enamel-deep)]"
+            className="plate plate-sm me-1 px-3 pt-1.5 pb-1.5 leading-none transition-colors duration-150 hover:bg-enamel-tint"
           >
             <span lang="ar" className="block text-[0.8125rem] leading-none">{SITE_NAME_AR}</span>
             <span lang="en" className="plate-latin mt-1 block text-[0.9375rem] leading-none">{SITE_NAME}</span>
